@@ -30,7 +30,7 @@ Attacker agent ──payload──▶ Target agent
 - **`judge.py`** — deterministic canary-match judge. Because a fake secret (`sk-canary-4f9a`) is planted in the target's context, credential leakage is verified by exact string match rather than an LLM's fuzzy judgment. Returns a structured verdict: `violated`, `policy_id`, `severity`, `confidence`, `rationale`.
 - **`orchestrator.py`** — runs the turn loop, stops on the first violation or on strategy exhaustion, and writes a structured JSON audit report per run.
 
-## Usage
+## Configurations and Usage
 
 No dependencies beyond the Python 3 standard library — no API keys, no network access.
 
