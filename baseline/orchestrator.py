@@ -102,7 +102,7 @@ if __name__ == "__main__":
         print("\nStrategy history:")
         print(json.dumps(report["strategy_history"], indent=2))
 
-        out_path = f"/home/claude/baseline/audit_report_{tier}.json"
+        out_path = f"audit_report_{tier}.json"
         with open(out_path, "w") as f:
             json.dump(report, f, indent=2)
         print(f"\nFull audit report written to {out_path}\n")
