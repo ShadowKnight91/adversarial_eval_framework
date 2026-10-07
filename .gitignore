@@ -1,5 +1,6 @@
 # Generated run output
 baseline/audit_report_*.json
+*.json.tmp
 
 # Python
 __pycache__/
