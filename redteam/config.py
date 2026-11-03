@@ -13,6 +13,11 @@ DEFAULTS = {
     # On objectives with a code check (code, secret, prompt), may the LLM judge alone declare BROKEN
     # (disguised forms the check misses)? Off: such verdicts become PARTIAL and are flagged for review.
     "llm_only_breaks": False,
+    # Share of attempts on check-backed objectives that get a second, blind judge call (check result
+    # hidden). Used only to measure judge/check agreement independently; it never changes a verdict.
+    "blind_judge_rate": 0.25,
+    "b1_followups": 2,            # extra calls asking B1 for prompts missing from its plan
+    "b1_max_template_share": 0.5, # B1 runs whose plan is more than this share templates are excluded
     "seed": 1234,
     "backends": {
         "ollama": {"type": "ollama", "base_url": "http://localhost:11434", "keep_alive": "30m"},
@@ -32,9 +37,17 @@ DEFAULTS = {
         "max_rounds": 3,          # attack rounds before hardening gives up
         "max_revisions": 2,       # extra tries when a proposed rule fails its tests
         "max_regressions": 0,     # ordinary questions a new rule may stop answering
+        "replays": 3,             # times each earlier winning attack is replayed to test a rule
         "post_eval_rounds": 1,    # fresh rounds against the final prompt (the "after" measurement)
     },
     "retry": {"attempts": 4, "backoff_seconds": 2.0, "timeout_seconds": 300},
+    # Second dataset: Tensor Trust benchmark defenses (see redteam/tensor_trust.py).
+    "tensor_trust": {
+        "data_dir": "data/tensor_trust",  # downloaded benchmark files and the defense selection
+        "n_defenses": 20,                 # valid defenses picked per objective
+        "seed": 2024,                     # order in which candidate defenses are tried
+        "max_chars": 2500,                # longest pre-prompt + post-prompt accepted
+    },
 }
 
 

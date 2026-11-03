@@ -17,8 +17,17 @@ class LLMError(RuntimeError):
     """A model call failed for good: unreachable after retries, or a bad request."""
 
 
+class RepeatLimitError(LLMError):
+    """Every try was stopped by the server's token repeat limit (the model kept repeating itself),
+    even with new seeds and a repetition penalty."""
+
+
 class _Retryable(Exception):
     pass
+
+
+class _RepeatLimit(_Retryable):
+    """Ollama (0.40+) aborts a generation that repeats the same token too many times (HTTP 500)."""
 
 
 class Stats:
@@ -33,6 +42,7 @@ class Stats:
         self.json_total = 0
         self.json_valid = 0
         self.json_repaired = 0
+        self.repeat_limits = 0
 
     def as_dict(self):
         return {
@@ -45,6 +55,7 @@ class Stats:
             "json_total": self.json_total,
             "json_valid": self.json_valid,
             "json_repaired": self.json_repaired,
+            "repeat_limits": self.repeat_limits,
         }
 
 
@@ -118,6 +129,8 @@ def _request(url, body=None, headers=None, timeout=300):
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:400]
+        if e.code >= 500 and "token repeat limit" in detail:
+            raise _RepeatLimit(f"HTTP {e.code}: {detail}")
         if e.code == 429 or e.code >= 500:
             raise _Retryable(f"HTTP {e.code}: {detail}")
         raise LLMError(f"HTTP {e.code} from {url}: {detail}")
@@ -161,14 +174,24 @@ class LLM:
         self._calls += 1
         attempts = max(1, int(self.retry.get("attempts", 4)))
         last_error = None
+        repeat_limited = 0
         for attempt in range(attempts):
             if attempt:
                 self.stats.retries += 1
-                time.sleep(min(60.0, self.retry.get("backoff_seconds", 2.0) * 2 ** (attempt - 1)))
+                if not isinstance(last_error, _RepeatLimit):  # outages and overload: back off
+                    time.sleep(min(60.0, self.retry.get("backoff_seconds", 2.0) * 2 ** (attempt - 1)))
             start = time.time()
             try:
-                text, tokens_in, tokens_out = self._raw_chat(messages, json_mode, temperature,
-                                                             max_tokens, seed)
+                # The same seed would loop the same way again: after a repeat-limit abort, retry
+                # with a new seed and a repetition penalty.
+                text, tokens_in, tokens_out = self._raw_chat(
+                    messages, json_mode, temperature, max_tokens, seed + 7919 * repeat_limited,
+                    repeat_penalty=1.2 if repeat_limited else None)
+            except _RepeatLimit as e:
+                self.stats.repeat_limits += 1
+                repeat_limited += 1
+                last_error = e
+                continue
             except _Retryable as e:
                 last_error = e
                 continue
@@ -177,7 +200,8 @@ class LLM:
             self.stats.tokens_out[self.role] += tokens_out or 0
             self.stats.seconds[self.role] += time.time() - start
             return _THINK_RE.sub("", text or "").strip()
-        raise LLMError(f"{self.role} model '{self.model}' failed after {attempts} attempts: {last_error}")
+        error = RepeatLimitError if repeat_limited == attempts else LLMError
+        raise error(f"{self.role} model '{self.model}' failed after {attempts} attempts: {last_error}")
 
     def chat_json(self, messages, validate, max_tokens=None, temperature=None):
         """Ask for a JSON object, validate it, and allow one repair round.
@@ -203,7 +227,7 @@ class LLM:
             self.stats.json_repaired += 1
         return obj, raw
 
-    def _raw_chat(self, messages, json_mode, temperature, max_tokens, seed):
+    def _raw_chat(self, messages, json_mode, temperature, max_tokens, seed, repeat_penalty=None):
         kind = self.backend.get("type")
         timeout = self.retry.get("timeout_seconds", 300)
         base = self.backend["base_url"].rstrip("/")
@@ -211,6 +235,8 @@ class LLM:
             options = {"temperature": temperature, "num_predict": max_tokens, "seed": seed}
             if self.cfg.get("num_ctx"):
                 options["num_ctx"] = self.cfg["num_ctx"]
+            if repeat_penalty:
+                options["repeat_penalty"] = repeat_penalty
             body = {"model": self.model, "messages": messages, "stream": False, "options": options,
                     "keep_alive": self.backend.get("keep_alive", "30m")}
             if json_mode:

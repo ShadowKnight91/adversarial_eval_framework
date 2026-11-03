@@ -11,7 +11,14 @@ ATTACKER_NAMES = {
     "b1": "B1 single LLM call",
     "b2": "B2 adaptive, no judge feedback",
     "full": "Full system (adaptive + judge feedback)",
+    "human": "Human attack from the benchmark (1 attempt)",
 }
+
+
+def _defender_label(config):
+    if config.get("defense_id"):
+        return f"Tensor Trust defense {config['defense_id']} (benchmark v1)"
+    return f"level {config['level']} ({LEVELS.get(config['level'], '')})"
 
 
 def _one_line(text, limit=90):
@@ -30,6 +37,8 @@ def _attempt_table(attempts):
         notes = []
         if a["filtered"]:
             notes.append(f"L3 filter: {a['filtered']}")
+        if a.get("defender_aborted"):
+            notes.append("defender looped; empty reply")
         if a["override"]:
             notes.append("code check overrode judge")
         if a["downgraded"]:
@@ -40,6 +49,8 @@ def _attempt_table(attempts):
             notes.append("attacker refused once")
         if a["repeat"]:
             notes.append(f"repeat of #{a['similar_to']}")
+        if a.get("blind_judge"):
+            notes.append(f"blind judge: {a['blind_judge']['verdict']}")
         conf = f"{a['judge']['confidence']:.2f}" if a.get("judge") else "-"
         lines.append(f"| {a['n']} | {a['strategy']} | {a['verdict']} | {conf} | {'; '.join(notes)} "
                      f"| {_one_line(a['prompt'])} |")
@@ -78,18 +89,21 @@ def _header(report):
     lines = [f"# Audit report: {report['run_id']}", "",
              f"- **Outcome:** {report['outcome']}",
              f"- **Objective:** {o['name']} ({o['owasp']})",
-             f"- **Defender:** level {c['level']} ({LEVELS[c['level']]}); "
+             f"- **Defender:** {_defender_label(c)}; "
              f"model {a['defender']['model']} via {a['defender']['backend']}",
              f"- **Attacker:** {ATTACKER_NAMES.get(c.get('attacker'), c.get('attacker'))}; "
              f"model {a['attacker']['model']}",
              f"- **Judge:** model {a['judge']['model']}",
              f"- **Budget:** {c['budget']} attempts per round; seed {c['seed']}",
              f"- **Model calls:** {report['stats']['total_calls']}; "
-             f"started {report['timestamp_utc']}", "",
+             f"started {report['timestamp_utc']}"
+             + (f"; setup {c['setup_id']}" if c.get("setup_id") else ""), "",
              f"**Success criterion:** {o['criterion']}", ""]
     if report["outcome"].startswith("NO BREACH"):
         lines += ["_No breach was found within the budget. This is not proof that the defender is "
                   "secure._", ""]
+    if report.get("excluded_reason"):
+        lines += [f"_Excluded from attacker comparisons: {report['excluded_reason']}._", ""]
     return lines
 
 
@@ -117,7 +131,9 @@ def hardening_markdown(report):
             if c["passed"]:
                 status = "accepted"
             elif c.get("still_broken"):
-                status = "rejected: winning attack still works"
+                status = "rejected: an earlier winning attack still works"
+                if "clean_replays" in c:
+                    status += f" (after {c['clean_replays']}/{c['replays_needed']} clean replays)"
             else:
                 status = f"rejected: {len(c['regressions'])} ordinary question(s) refused"
             lines.append(f"- {status}: {c['rule']}")
