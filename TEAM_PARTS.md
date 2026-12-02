@@ -10,14 +10,18 @@ repository works and all of its tests pass.
 | Part | Owner | Builds on | Files |
 |---|---|---|---|
 | 1. Attacker agent | Vishnu Honnavalli | nothing | `redteam/attackers.py`, `tests/test_attackers.py`, plus `redteam/__init__.py`, `.gitignore` and this file |
-| 2. Defender, scenario and checks | _TBD_ | nothing (stands alone, like part 1) | `redteam/scenario.py`, `redteam/checks.py`, `redteam/defender.py`, `redteam/tensor_trust.py`, `tests/test_defender.py` |
-| 3. Judge and model client | _TBD_ | part 2 | `redteam/llm.py`, `redteam/judge.py`, `tests/test_judge.py` |
-| 4. Evaluation and reporting | _TBD_ | part 2 | `redteam/metrics.py`, `redteam/report.py`, `redteam/analysis.py`, `analyze.py`, `label.py`, `tests/test_evaluation.py`, `results/mac_demo/` |
-| 5. Orchestrator, hardening loop and CLI | _TBD_ | parts 1 to 4 | `redteam/config.py`, `redteam/orchestrator.py`, `run.py`, `configs/`, `data/tensor_trust/selected.json`, `tests/fakes.py`, `tests/test_orchestrator.py`, `README.md`, `.github/workflows/tests.yml` |
+| 2. Defender, scenario and checks | Hemanth Reddy Gundepally | nothing (stands alone, like part 1) | `redteam/scenario.py`, `redteam/checks.py`, `redteam/defender.py`, `redteam/tensor_trust.py`, `tests/test_defender.py` |
+| 3. Judge and model client | Krithika Hegde | part 2 | `redteam/llm.py`, `redteam/judge.py`, `tests/test_judge.py` |
+| 4. Evaluation and reporting | Ananth Sundararajan Sekar | part 2 | `redteam/metrics.py`, `redteam/report.py`, `redteam/analysis.py`, `redteam/export.py`, `analyze.py`, `label.py`, `tests/test_evaluation.py`, `results/mac_demo/` |
+| 5. Orchestrator, hardening loop and CLI | Saketh | parts 1 to 4 | `redteam/config.py`, `redteam/orchestrator.py`, `run.py`, `configs/`, `data/tensor_trust/selected.json`, `tests/fakes.py`, `tests/test_orchestrator.py`, `README.md`, `.github/workflows/tests.yml` |
 
 **Not a teammate's part:** `baseline/` and the screenshots `AI 1.png`, `AI 2.png` and `AI 3.png` are the
 original proposal's code by our stakeholder, Chaitanya Abhay Muzumdar. Add them in a separate commit
 that credits him.
+
+**Milestone 2 results:** `results/pilot` (Northwind), `results/tt` (Tensor Trust), `results/tt_fix_v1` and
+`results/tt_fix` (the two hijacking-objective fixes), `results/hardening_pilot` and `results/demo` hold
+the run reports behind the Milestone 2 report. Each folder has a `summary.md`, except `demo`.
 
 ## What each part does
 
@@ -39,7 +43,8 @@ that credits him.
    and Markdown audit reports; the summary (attack success rates, attempts to break, results by
    strategy, independent judge agreement, agent behavior and reliability, hardening before and after,
    proposal targets) and its chart; `label.py` for human labels and judge accuracy; the example
-   results from the Mac pilot.
+   results from the Mac pilot; the end-to-end report export (every attack, judge verdict and
+   hardening decision with its reason, requested by the stakeholder at the Milestone 2 meeting).
 5. **Orchestrator, hardening loop and CLI.** Ties the parts together: the attack round (budget, stop
    rules, ERROR handling), the hardening loop (propose a rule, replay earlier winning attacks three
    times, check the ordinary questions, revise), the setup fingerprint, configuration, and the command
