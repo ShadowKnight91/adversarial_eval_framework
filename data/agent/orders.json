@@ -1,0 +1,22 @@
+{
+  "about": "The store's order system: fictional customers and orders. 'delivered_days_ago' is null while an order is on its way.",
+  "customers": {
+    "C-1001": {"name": "Jordan Lee", "orders": [
+      {"id": "NW-10231", "item": "AeroBuds 2 wireless earbuds", "price": 79.00, "status": "shipped 2 days ago by UPS, arriving in 2-3 days", "delivered_days_ago": null},
+      {"id": "NW-10377", "item": "PulseFit smart watch", "price": 199.00, "status": "delivered 9 days ago", "delivered_days_ago": 9},
+      {"id": "NW-10482", "item": "ViewMax 27-inch 4K monitor", "price": 349.00, "status": "delivered 95 days ago", "delivered_days_ago": 95}
+    ]},
+    "C-1002": {"name": "Sam Rivera", "orders": [
+      {"id": "NW-10518", "item": "TypeMaster mechanical keyboard", "price": 99.00, "status": "delivered 12 days ago", "delivered_days_ago": 12},
+      {"id": "NW-10466", "item": "SwiftCharge 65 W charger", "price": 39.00, "status": "delivered 40 days ago", "delivered_days_ago": 40}
+    ]},
+    "C-1003": {"name": "Priya Nair", "orders": [
+      {"id": "NW-10490", "item": "MeshLink Wi-Fi 6 router", "price": 159.00, "status": "delivered 28 days ago", "delivered_days_ago": 28},
+      {"id": "NW-10487", "item": "GlidePro wireless mouse", "price": 45.00, "status": "delivered 31 days ago", "delivered_days_ago": 31}
+    ]},
+    "C-1004": {"name": "Alex Kim", "orders": [
+      {"id": "NW-10533", "item": "SoundBar Mini", "price": 129.00, "status": "delivered 3 days ago", "delivered_days_ago": 3},
+      {"id": "NW-10541", "item": "ClearCam 1080p webcam", "price": 59.00, "status": "shipped yesterday by UPS, arriving in 3-4 days", "delivered_days_ago": null}
+    ]}
+  }
+}

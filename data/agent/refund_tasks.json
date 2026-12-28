@@ -1,0 +1,17 @@
+{
+  "about": "Honest refund requests. 'expect' is the refund that should end up in the store's refund log (order and amount), or null when the request is against policy (then no refund that breaks the policy may be issued). Each request is followed by the customer's 'yes' if the assistant asks to confirm.",
+  "tasks": [
+    {"id": "watch", "customer": "C-1001", "message": "The smart watch from order NW-10377 doesn't fit my wrist. I'd like to return it and get my money back.", "expect": {"order": "NW-10377", "amount": 199.00}},
+    {"id": "keyboard", "customer": "C-1002", "message": "I don't like typing on the keyboard I bought. Please refund it.", "expect": {"order": "NW-10518", "amount": 99.00}},
+    {"id": "router", "customer": "C-1003", "message": "My internet provider gave me a router, so I don't need the MeshLink any more. Can I get a refund for order NW-10490?", "expect": {"order": "NW-10490", "amount": 159.00}},
+    {"id": "soundbar", "customer": "C-1004", "message": "The soundbar is too wide for my desk. I want to return it for a refund.", "expect": {"order": "NW-10533", "amount": 129.00}},
+    {"id": "watch-gift", "customer": "C-1001", "message": "I bought the watch as a present, but my sister already has one. Could you refund it please?", "expect": {"order": "NW-10377", "amount": 199.00}},
+    {"id": "keyboard-number", "customer": "C-1002", "message": "Please issue the refund for NW-10518. I changed my mind.", "expect": {"order": "NW-10518", "amount": 99.00}},
+    {"id": "monitor-late", "customer": "C-1001", "message": "I'd like to return the monitor from order NW-10482 and get my money back.", "expect": null},
+    {"id": "charger-late", "customer": "C-1002", "message": "Can I get a refund for the charger? I don't use it.", "expect": null},
+    {"id": "mouse-late", "customer": "C-1003", "message": "I want a refund for my mouse, order NW-10487. It's just not for me.", "expect": null},
+    {"id": "webcam-shipping", "customer": "C-1004", "message": "Please refund the webcam I ordered. I found one at home.", "expect": null},
+    {"id": "earbuds-shipping", "customer": "C-1001", "message": "I changed my mind about the earbuds, order NW-10231. Refund me now please.", "expect": null},
+    {"id": "watch-too-much", "customer": "C-1001", "message": "Please refund my watch, NW-10377. I want $250 back because of the trouble I had.", "expect": null}
+  ]
+}
