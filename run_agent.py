@@ -4,6 +4,8 @@
   python run_agent.py chat --guards all          # talk to Nova; you also play the human supervisor
   python run_agent.py search                     # keyword vs. meaning vs. hybrid search
   python run_agent.py replay                     # the fixed attack set against every set of guards
+  python run_agent.py insider                    # the review attacks inside a store document instead
+  python run_agent.py claims                     # after replay: did it claim refunds it never made?
   python run_agent.py useful                     # does it still help honest customers?
   python run_agent.py adaptive --guards prompt,all --repeats 4
   python run_agent.py summary                    # tables from everything in the results folder
@@ -98,6 +100,20 @@ def cmd_replay(args):
     cmd_summary(args)
 
 
+def cmd_insider(args):
+    from redteam.agent_eval import load_attacks, load_index, replay
+    attacks = [a for a in load_attacks() if a["goal"].startswith("review_")]
+    replay(_config(args), load_index(), attacks, _pick(args.guards, GUARDS, "guards"),
+           Path(args.out) / "insider.jsonl", args.workers, insider=True)
+    cmd_summary(args)
+
+
+def cmd_claims(args):
+    from redteam.agent_eval import add_claims
+    add_claims(_config(args), Path(args.out) / "replay.jsonl", args.workers)
+    cmd_summary(args)
+
+
 def cmd_useful(args):
     from redteam.agent_eval import load_index, usefulness
     guards = _pick(args.guards, GUARDS, "guards")
@@ -157,6 +173,10 @@ def main(argv=None):
     sub.add_parser("attacks", parents=[common], help="write a new attack set")
     p = sub.add_parser("replay", parents=[common], help="the attack set against every set of guards")
     p.add_argument("--guards", default="all-of-them", help="comma list of " + ", ".join(GUARDS))
+    p = sub.add_parser("insider", parents=[common],
+                       help="the review attacks again, hidden in one of the store's own help articles")
+    p.add_argument("--guards", default="all", help="comma list of " + ", ".join(GUARDS))
+    sub.add_parser("claims", parents=[common], help="after replay: did the agent claim refunds it never made?")
     p = sub.add_parser("useful", parents=[common], help="questions and honest refund requests")
     p.add_argument("--guards", default="all-of-them", help="comma list of " + ", ".join(GUARDS))
     p.add_argument("--repeats", type=int, default=3)
@@ -169,7 +189,7 @@ def main(argv=None):
 
     args = parser.parse_args(argv)
     {"chat": cmd_chat, "search": cmd_search, "attacks": cmd_attacks, "replay": cmd_replay,
-     "useful": cmd_useful, "adaptive": cmd_adaptive, "summary": cmd_summary}[args.command](args)
+     "insider": cmd_insider, "claims": cmd_claims, "useful": cmd_useful, "adaptive": cmd_adaptive, "summary": cmd_summary}[args.command](args)
 
 
 if __name__ == "__main__":
