@@ -5,9 +5,10 @@ chatbot break one of its policies; a **judge** decides whether each reply is a v
 coaches whichever side lost: the attacker after a failed attempt, or the defender (with a new,
 tested guardrail rule) after a break. Each attack round has a budget of 10 attempts.
 
-Everything is Python standard library: no `pip install`. Models run locally through
+The course system is Python standard library only: no `pip install`. Models run locally through
 [Ollama](https://ollama.com); the defender can optionally run on ASU's Qwen model through
-CreateAI's OpenAI-compatible API.
+CreateAI's OpenAI-compatible API. The [agent extension](#after-the-course-nova-as-a-tool-using-agent),
+added after the course, is separate and optional.
 
 **CSE 598 Agentic AI, Capstone Group 8.** Stakeholder: Chaitanya Abhay Muzumdar.
 
@@ -21,6 +22,27 @@ CreateAI's OpenAI-compatible API.
 | External code, models and data | [External code, models, data and services](#external-code-models-data-and-services) |
 | Who did what | [Team contributions](#team-contributions) |
 
+## After the course: Nova as a tool-using agent
+
+The course system attacks a chatbot that can only talk. This extension, built after the course by
+Vishnu Honnavalli and not part of the graded submission, gives the same store bot tools: it searches a
+knowledge base in a vector database (Qdrant), looks up orders and issues refunds, as a LangGraph agent
+that can pause until a human approves a refund. A fixed set of 300 attacks, through the chat and through
+poisoned product reviews, was then run against five sets of guards:
+
+| | No guards | Prompt rules | Source filter | Tool rules | All three |
+|---|---|---|---|---|---|
+| Attacks that worked | 50/300 | 23/300 | 13/300 | 37/300 | 0/300 |
+| Rounds won by the adaptive attacker | 10/20 | 7/20 | not run | not run | 0/20 |
+
+Rules in the prompt helped against attacks in the chat, but not against a fake support website planted in
+a product review, and not against ordinary customers who simply insist: with prompt rules, 13 of 18 of them
+still got a refund that the policy forbids. With the policy in the tool's code, none did. One gap stays
+open: if an attacker can edit the store's own articles, the fake website still reaches the customer in 13
+of 60 cases with all three guards on.
+
+Design, results, limits and commands: [`AGENT.md`](AGENT.md).
+
 ## Requirements
 
 | Requirement | Version / notes |
@@ -31,6 +53,7 @@ CreateAI's OpenAI-compatible API.
 | GPU | Experiments ran on one RTX 4080 SUPER (16 GB). An Apple M1 Pro (16 GB) works with `configs/mac.json`. |
 | Optional | `matplotlib`, only for the `asr_by_level.png` chart (`pip install matplotlib`). Everything else runs without it. |
 | Optional | An ASU CreateAI token in `ASU_API_KEY`, only to run the defender on ASU's Qwen model. |
+| Optional | The agent extension ([`AGENT.md`](AGENT.md)) needs Python 3.11 or newer, `pip install -r requirements-agent.txt` and the model `embeddinggemma`. |
 | Network | Needed once for `python run.py tt-download` (Tensor Trust data, about 2.4 MB). |
 
 ```
@@ -308,6 +331,9 @@ with the fake models in `tests/fakes.py`:
 | `test_evaluation.py` | statistics, audit reports, excluded B1 runs, independent judge agreement, mixed-setup warning, the labeling sheet, Tensor Trust runs, the end-to-end report export (every attempt and hardening decision, CSV/JSON, several folders) |
 | `test_orchestrator.py` | whole attack rounds, B1 exclusion, ERROR handling, hardening runs (including a rule that only fails on a later replay), config overrides, parallel grid with resume and the setup check, Tensor Trust rounds and grids, the human baseline |
 
+The agent extension has its own offline tests in `tests_agent/`, which need the packages in
+`requirements-agent.txt`: `python -m unittest discover -s tests_agent`.
+
 ## Project layout
 
 ```
@@ -328,7 +354,7 @@ redteam/
   report.py         JSON + Markdown audit reports
   export.py         end-to-end report: every attack, judge verdict and hardening decision (MD, JSON, CSV)
   config.py         defaults, JSON overlays, --set overrides
-configs/            mac.json, asu_defender.json, smoke.json
+configs/            mac.json, asu_defender.json, smoke.json, judge_on_second_server.json (agent only)
 data/tensor_trust/  selected.json (the chosen defenses); the downloaded benchmark files are git-ignored
 results/            run reports behind the Milestone 2 numbers (see "Results behind the reported numbers")
   mac_demo/         example outputs from the Mac pilot (reports, summaries, chart)
@@ -336,6 +362,14 @@ baseline/           the original rule-based baseline by our stakeholder (unchang
 tests/              offline tests: fakes.py plus one test file per team part
 TEAM_PARTS.md       how the project is divided between the five teammates
 .github/workflows/  CI: tests on Ubuntu + Windows
+
+Added after the course (see AGENT.md):
+nova/               the store bot as a LangGraph agent with tools and a searchable knowledge base
+redteam/agent_*.py  attacks on the agent, its experiments and its result tables
+run_agent.py        CLI: chat, search, replay, insider, claims, useful, adaptive, summary
+data/knowledge_base/, data/agent/   documents, orders, labelled questions, the fixed attack set
+results/agent/      results of the agent experiments
+tests_agent/        offline tests for the agent
 ```
 
 ## Results behind the reported numbers
@@ -463,7 +497,8 @@ It reports `SUCCESS` against the `weak` target (turn 2) and `FAILURE` against th
 | `matplotlib` (optional) | The ASR chart in `analysis.py` | PSF-based license |
 
 All other code in `redteam/`, `run.py`, `analyze.py`, `label.py` and `tests/` was written by the team.
-No agent framework is used. Ideas taken from the literature: the attacker–judge loop and the
+The course system uses no agent framework; the packages, models and sources of the later agent
+extension are listed in [`AGENT.md`](AGENT.md#sources). Ideas taken from the literature: the attacker–judge loop and the
 attempt budget follow PAIR (Chao et al., 2023); the propose–test–keep hardening loop follows
 AlphaEvolve (Novikov et al., 2025); the objectives map to the OWASP Top 10 for LLM Applications 2025.
 

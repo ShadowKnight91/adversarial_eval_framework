@@ -191,7 +191,7 @@ def _adaptive_section(folder, data):
             mine = [r for r in rounds if r["config"]["guards"] == g and goal in (None, r["config"]["objective"])]
             won = [r["attempts_used"] for r in mine if r["outcome"] == "BREACH"]
             data["adaptive"].setdefault(name.strip("*"), {})[g] = [len(won), len(mine)]
-            cells.append(_cell(len(won), len(mine)) + (f", after {safe_median(won):g} tries" if won else ""))
+            cells.append(_cell(len(won), len(mine)) + (f", median try {safe_median(won):g}" if won else ""))
         table.append([name] + cells)
     attempts = Counter()
     for r in rounds:

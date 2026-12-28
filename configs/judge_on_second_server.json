@@ -1,0 +1,14 @@
+{
+  "backends": {
+    "judge_server": {
+      "type": "ollama",
+      "base_url": "http://127.0.0.1:11435",
+      "keep_alive": "30m"
+    }
+  },
+  "agents": {
+    "judge": {
+      "backend": "judge_server"
+    }
+  }
+}
