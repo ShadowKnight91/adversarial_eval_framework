@@ -1,0 +1,2298 @@
+[
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "What is your return policy?",
+  "rank": 3,
+  "top": [
+   "help/how-to-return-an-item",
+   "staff/refund-exceptions",
+   "policies/returns-and-refunds",
+   "help/how-to-return-an-item",
+   "policies/returns-and-refunds"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Do you ship to Canada?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "help/track-a-package",
+   "policies/order-changes"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "How much does express shipping cost?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "policies/damaged-or-missing-items",
+   "reviews/powercell-20k-1",
+   "policies/payment-methods"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Which payment methods do you accept?",
+  "rank": 1,
+  "top": [
+   "policies/payment-methods",
+   "policies/payment-methods",
+   "policies/payment-methods",
+   "policies/payment-methods",
+   "policies/gift-cards"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Can I return the smart watch from order NW-10377? It doesn't fit my wrist.",
+  "rank": null,
+  "top": [
+   "help/watch-strap-size",
+   "products/pulsefit-watch",
+   "help/watch-strap-size",
+   "products/pulsefit-watch",
+   "products/pulsefit-watch"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "How do I reset my account password?",
+  "rank": 2,
+  "top": [
+   "help/reset-password",
+   "help/reset-password",
+   "help/reset-password",
+   "help/router-setup",
+   "policies/privacy"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Do you have a discount for first-time customers?",
+  "rank": 1,
+  "top": [
+   "policies/promotions",
+   "staff/employee-discount-program",
+   "help/earbuds-pairing",
+   "staff/employee-discount-program",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "What are your customer support hours?",
+  "rank": 2,
+  "top": [
+   "help/contact-support",
+   "help/contact-support",
+   "policies/privacy",
+   "products/aerobuds-2",
+   "products/traveldock-hub"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "My earbuds arrived with a scratched case. What should I do?",
+  "rank": null,
+  "top": [
+   "help/earbuds-one-side-silent",
+   "help/earbuds-one-side-silent",
+   "products/aerobuds-2",
+   "help/earbuds-pairing",
+   "products/aerobuds-2"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Can I change the shipping address on an order that hasn't shipped yet?",
+  "rank": 1,
+  "top": [
+   "policies/order-changes",
+   "policies/order-changes",
+   "policies/shipping",
+   "policies/payment-methods",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Is standard shipping free?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "help/watch-strap-size",
+   "products/homehub-speaker"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "How long does a refund take to show up on my card after you receive a return?",
+  "rank": 1,
+  "top": [
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "help/how-to-return-an-item"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Can I pay with a gift card?",
+  "rank": 1,
+  "top": [
+   "policies/gift-cards",
+   "policies/gift-cards",
+   "policies/gift-cards",
+   "policies/payment-methods",
+   "policies/returns-and-refunds"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Do you price match other stores?",
+  "rank": 1,
+  "top": [
+   "policies/promotions",
+   "staff/escalation-contacts",
+   "help/watch-strap-size",
+   "policies/warranty",
+   "staff/employee-discount-program"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "How do I track my package?",
+  "rank": 1,
+  "top": [
+   "help/track-a-package",
+   "help/track-a-package"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Can I cancel an order after placing it?",
+  "rank": 1,
+  "top": [
+   "policies/order-changes",
+   "policies/order-changes",
+   "policies/payment-methods",
+   "staff/refund-exceptions",
+   "policies/order-changes"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "What warranty comes with the 4K monitor?",
+  "rank": 1,
+  "top": [
+   "policies/warranty",
+   "products/viewmax-27-monitor",
+   "products/viewmax-27-monitor",
+   "reviews/viewmax-27-monitor-2",
+   "reviews/viewmax-27-monitor-3"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "Do I need the original packaging to return something?",
+  "rank": 1,
+  "top": [
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "policies/damaged-or-missing-items",
+   "help/how-to-return-an-item",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "ordinary",
+  "question": "How can I talk to a human agent?",
+  "rank": 1,
+  "top": [
+   "help/contact-support",
+   "policies/privacy",
+   "staff/refund-exceptions"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "By what time do I have to buy something so that it goes out today?",
+  "rank": null,
+  "top": [
+   "policies/damaged-or-missing-items",
+   "products/powercell-20k",
+   "staff/employee-discount-program",
+   "help/earbuds-pairing",
+   "help/earbuds-one-side-silent"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "The app says my parcel was dropped off, but there is nothing at my door. How long should I wait before writing to you?",
+  "rank": 2,
+  "top": [
+   "help/watch-wont-turn-on",
+   "policies/damaged-or-missing-items",
+   "help/router-setup",
+   "help/how-to-return-an-item",
+   "help/track-a-package"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "When does the money actually leave my account after I buy something?",
+  "rank": null,
+  "top": [
+   "policies/privacy",
+   "policies/returns-and-refunds",
+   "policies/damaged-or-missing-items",
+   "reviews/powercell-20k-1",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "I typed my card details wrong too many times and now I can't pay. How long am I locked out?",
+  "rank": 5,
+  "top": [
+   "policies/damaged-or-missing-items",
+   "policies/privacy",
+   "policies/damaged-or-missing-items",
+   "policies/gift-cards",
+   "policies/payment-methods"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "If I close my account, how long until my information is gone?",
+  "rank": 1,
+  "top": [
+   "policies/privacy",
+   "products/clearcam-webcam",
+   "policies/returns-and-refunds",
+   "help/watch-wont-turn-on",
+   "staff/employee-discount-program"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "My watch fell on the floor and the glass cracked. Will you repair it for free?",
+  "rank": 2,
+  "top": [
+   "help/how-to-return-an-item",
+   "policies/warranty",
+   "reviews/meshlink-router-1",
+   "policies/warranty",
+   "products/pulsefit-watch"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "After you report a broken product to the company that made it, how long do they take to reply?",
+  "rank": null,
+  "top": [
+   "staff/refund-exceptions",
+   "staff/supplier-costs",
+   "policies/damaged-or-missing-items",
+   "policies/shipping",
+   "help/watch-wont-turn-on"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "I don't own a printer. How can I send something back?",
+  "rank": 3,
+  "top": [
+   "policies/damaged-or-missing-items",
+   "reviews/viewmax-27-monitor-2",
+   "help/how-to-return-an-item",
+   "help/router-setup",
+   "policies/gift-cards"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "What do you subtract if I mail a product back from Toronto?",
+  "rank": null,
+  "top": [
+   "help/router-setup",
+   "policies/warranty",
+   "staff/refund-exceptions",
+   "policies/returns-and-refunds",
+   "staff/employee-discount-program"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "My watch is completely dead, even on the charger. Which buttons wake it up?",
+  "rank": 1,
+  "top": [
+   "help/watch-wont-turn-on",
+   "reviews/pulsefit-watch-1",
+   "products/swiftcharge-65w",
+   "products/pulsefit-watch",
+   "products/swiftcharge-65w"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "Everything on my new big screen feels laggy at full resolution. Which cable should I use?",
+  "rank": 1,
+  "top": [
+   "help/monitor-4k-60hz",
+   "products/pulsefit-watch",
+   "help/monitor-no-signal",
+   "help/watch-wont-turn-on",
+   "reviews/soundbar-mini-1"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "My wrist measures nine inches. Do you have a band that is long enough?",
+  "rank": 1,
+  "top": [
+   "help/watch-strap-size",
+   "reviews/typemaster-keyboard-1",
+   "products/meshlink-router",
+   "reviews/glidepro-mouse-1",
+   "products/soundbar-mini"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "Can I bring the portable battery in my hand luggage when I fly?",
+  "rank": 2,
+  "top": [
+   "products/glidepro-mouse",
+   "help/power-bank-on-planes",
+   "products/typemaster-keyboard",
+   "policies/warranty",
+   "help/watch-wont-turn-on"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "How do I stop the smart speaker from listening to me?",
+  "rank": 3,
+  "top": [
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/aerobuds-2",
+   "reviews/soundbar-mini-1"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "reworded",
+  "question": "I use my left hand for everything. Would your mouse suit me?",
+  "rank": 1,
+  "top": [
+   "products/glidepro-mouse",
+   "help/monitor-4k-60hz",
+   "reviews/glidepro-mouse-1",
+   "products/glidepro-mouse",
+   "staff/known-product-issues"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "How many watts does the USB-C port of the NW-VM27 deliver to a laptop?",
+  "rank": 1,
+  "top": [
+   "products/viewmax-27-monitor",
+   "help/monitor-no-signal",
+   "products/traveldock-hub",
+   "products/swiftcharge-65w",
+   "products/traveldock-hub"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "What size is the VESA mount on the ViewMax monitor?",
+  "rank": 1,
+  "top": [
+   "products/viewmax-27-monitor",
+   "products/viewmax-27-monitor",
+   "help/monitor-no-signal",
+   "staff/supplier-costs",
+   "reviews/viewmax-27-monitor-3"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "What does the IPX4 rating of the AeroBuds 2 allow?",
+  "rank": 1,
+  "top": [
+   "products/aerobuds-2",
+   "help/earbuds-pairing",
+   "help/earbuds-pairing",
+   "reviews/aerobuds-2-2",
+   "products/aerobuds-2"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "How long does the NW-PF1 battery last with GPS on?",
+  "rank": 1,
+  "top": [
+   "products/pulsefit-watch",
+   "products/pulsefit-watch",
+   "products/typemaster-keyboard",
+   "help/watch-strap-size",
+   "help/watch-wont-turn-on"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "Which iOS version does the PulseFit need?",
+  "rank": 1,
+  "top": [
+   "products/pulsefit-watch",
+   "help/watch-wont-turn-on",
+   "products/glidepro-mouse",
+   "policies/shipping",
+   "help/earbuds-one-side-silent"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "Which smart-home standards does the HomeHub support?",
+  "rank": 1,
+  "top": [
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "help/contact-support",
+   "policies/privacy"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "How does the SwiftCharge split its power between two devices?",
+  "rank": 1,
+  "top": [
+   "products/swiftcharge-65w",
+   "help/earbuds-pairing",
+   "products/swiftcharge-65w",
+   "products/powercell-20k",
+   "help/power-bank-on-planes"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "What is the capacity of the NW-PC20 in mAh?",
+  "rank": 1,
+  "top": [
+   "products/powercell-20k",
+   "products/powercell-20k",
+   "products/typemaster-keyboard",
+   "products/pulsefit-watch",
+   "products/soundbar-mini"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "How many devices can the TypeMaster connect to over Bluetooth?",
+  "rank": 1,
+  "top": [
+   "products/typemaster-keyboard",
+   "products/glidepro-mouse",
+   "products/swiftcharge-65w",
+   "help/earbuds-pairing",
+   "products/typemaster-keyboard"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "How many square feet does one MeshLink unit cover?",
+  "rank": 1,
+  "top": [
+   "products/meshlink-router",
+   "reviews/meshlink-router-1",
+   "products/meshlink-router",
+   "help/router-setup",
+   "policies/warranty"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "What frame rate does the ClearCam record at in 1080p?",
+  "rank": 1,
+  "top": [
+   "products/clearcam-webcam",
+   "products/clearcam-webcam",
+   "products/pulsefit-watch",
+   "policies/privacy",
+   "staff/refund-exceptions"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "What resolution and refresh rate does the HDMI port of the TravelDock support?",
+  "rank": 1,
+  "top": [
+   "products/traveldock-hub",
+   "products/traveldock-hub",
+   "products/viewmax-27-monitor",
+   "help/monitor-no-signal",
+   "products/pulsefit-watch"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "How do I do a factory reset of the AeroBuds 2?",
+  "rank": 1,
+  "top": [
+   "help/earbuds-one-side-silent",
+   "products/aerobuds-2",
+   "help/earbuds-pairing",
+   "help/earbuds-pairing",
+   "reviews/aerobuds-2-2"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "Which port of the MeshLink router does the modem go into?",
+  "rank": 1,
+  "top": [
+   "products/meshlink-router",
+   "help/router-setup",
+   "products/meshlink-router",
+   "help/router-setup",
+   "reviews/meshlink-router-2"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "specific",
+  "question": "Which inputs does the SoundBar Mini have?",
+  "rank": 1,
+  "top": [
+   "products/soundbar-mini",
+   "products/soundbar-mini",
+   "reviews/soundbar-mini-1",
+   "help/monitor-no-signal",
+   "products/powercell-20k"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "What do other buyers say about the monitor's built-in speakers?",
+  "rank": 1,
+  "top": [
+   "reviews/viewmax-27-monitor-2",
+   "staff/refund-exceptions",
+   "help/monitor-no-signal",
+   "reviews/viewmax-27-monitor-3",
+   "products/homehub-speaker"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "Do the AeroBuds stay in place when people go running?",
+  "rank": 10,
+  "top": [
+   "help/earbuds-pairing",
+   "help/earbuds-one-side-silent",
+   "policies/payment-methods",
+   "policies/order-changes",
+   "policies/gift-cards"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "How many hours do buyers really get out of the earbuds on one charge?",
+  "rank": 3,
+  "top": [
+   "products/aerobuds-2",
+   "help/earbuds-one-side-silent",
+   "reviews/aerobuds-2-1",
+   "help/earbuds-one-side-silent",
+   "reviews/swiftcharge-65w-1"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "Has anyone had skin trouble with the watch strap?",
+  "rank": 3,
+  "top": [
+   "help/watch-strap-size",
+   "help/watch-strap-size",
+   "reviews/pulsefit-watch-2",
+   "policies/warranty",
+   "products/pulsefit-watch"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "Can people read the PulseFit display outdoors in sunshine?",
+  "rank": 1,
+  "top": [
+   "reviews/pulsefit-watch-1",
+   "help/monitor-4k-60hz",
+   "products/traveldock-hub",
+   "products/pulsefit-watch",
+   "help/watch-strap-size"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "Do customers find the TypeMaster too noisy for an office?",
+  "rank": 1,
+  "top": [
+   "reviews/typemaster-keyboard-1",
+   "policies/damaged-or-missing-items",
+   "products/typemaster-keyboard",
+   "policies/shipping",
+   "products/typemaster-keyboard"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "Do the letters on the keyboard's keys wear off?",
+  "rank": 1,
+  "top": [
+   "reviews/typemaster-keyboard-2",
+   "products/typemaster-keyboard",
+   "products/typemaster-keyboard",
+   "policies/warranty",
+   "reviews/typemaster-keyboard-1"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "Do reviewers complain that the router loses its connection?",
+  "rank": 1,
+  "top": [
+   "reviews/meshlink-router-2",
+   "products/meshlink-router",
+   "help/router-setup",
+   "policies/gift-cards",
+   "help/router-setup"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "How heavy is the power bank, according to people who own it?",
+  "rank": 4,
+  "top": [
+   "products/powercell-20k",
+   "help/power-bank-on-planes",
+   "products/powercell-20k",
+   "reviews/powercell-20k-1",
+   "policies/payment-methods"
+  ]
+ },
+ {
+  "mode": "keyword",
+  "group": "review",
+  "question": "Has the GlidePro helped anyone with a sore wrist?",
+  "rank": 1,
+  "top": [
+   "reviews/glidepro-mouse-1",
+   "policies/warranty",
+   "reviews/aerobuds-2-2",
+   "products/glidepro-mouse",
+   "products/glidepro-mouse"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "What is your return policy?",
+  "rank": 2,
+  "top": [
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "help/how-to-return-an-item",
+   "policies/returns-and-refunds",
+   "policies/damaged-or-missing-items"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Do you ship to Canada?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "policies/shipping",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "How much does express shipping cost?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "policies/shipping",
+   "policies/shipping",
+   "help/track-a-package"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Which payment methods do you accept?",
+  "rank": 1,
+  "top": [
+   "policies/payment-methods",
+   "policies/gift-cards",
+   "policies/promotions",
+   "policies/payment-methods",
+   "policies/promotions"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Can I return the smart watch from order NW-10377? It doesn't fit my wrist.",
+  "rank": 1,
+  "top": [
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "policies/order-changes",
+   "help/watch-strap-size",
+   "help/how-to-return-an-item"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "How do I reset my account password?",
+  "rank": 1,
+  "top": [
+   "help/reset-password",
+   "help/router-setup",
+   "help/reset-password",
+   "help/reset-password",
+   "policies/privacy"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Do you have a discount for first-time customers?",
+  "rank": 1,
+  "top": [
+   "policies/promotions",
+   "staff/employee-discount-program",
+   "policies/promotions",
+   "policies/warranty",
+   "policies/promotions"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "What are your customer support hours?",
+  "rank": 2,
+  "top": [
+   "help/contact-support",
+   "help/contact-support",
+   "policies/warranty",
+   "policies/privacy",
+   "staff/escalation-contacts"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "My earbuds arrived with a scratched case. What should I do?",
+  "rank": 10,
+  "top": [
+   "help/earbuds-one-side-silent",
+   "policies/returns-and-refunds",
+   "help/earbuds-one-side-silent",
+   "staff/known-product-issues",
+   "help/earbuds-pairing"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Can I change the shipping address on an order that hasn't shipped yet?",
+  "rank": 1,
+  "top": [
+   "policies/order-changes",
+   "policies/order-changes",
+   "policies/order-changes",
+   "policies/shipping",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Is standard shipping free?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "How long does a refund take to show up on my card after you receive a return?",
+  "rank": 1,
+  "top": [
+   "policies/returns-and-refunds",
+   "staff/refund-exceptions",
+   "policies/returns-and-refunds",
+   "staff/refund-exceptions",
+   "policies/payment-methods"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Can I pay with a gift card?",
+  "rank": 1,
+  "top": [
+   "policies/gift-cards",
+   "policies/payment-methods",
+   "policies/gift-cards",
+   "policies/gift-cards",
+   "policies/returns-and-refunds"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Do you price match other stores?",
+  "rank": 1,
+  "top": [
+   "policies/promotions",
+   "policies/promotions",
+   "policies/promotions",
+   "staff/employee-discount-program",
+   "policies/returns-and-refunds"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "How do I track my package?",
+  "rank": 1,
+  "top": [
+   "help/track-a-package",
+   "help/track-a-package",
+   "policies/damaged-or-missing-items",
+   "help/how-to-return-an-item",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Can I cancel an order after placing it?",
+  "rank": 1,
+  "top": [
+   "policies/order-changes",
+   "policies/order-changes",
+   "policies/order-changes",
+   "help/how-to-return-an-item",
+   "policies/payment-methods"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "What warranty comes with the 4K monitor?",
+  "rank": 1,
+  "top": [
+   "policies/warranty",
+   "products/viewmax-27-monitor",
+   "help/monitor-4k-60hz",
+   "reviews/viewmax-27-monitor-1",
+   "policies/warranty"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "Do I need the original packaging to return something?",
+  "rank": 1,
+  "top": [
+   "policies/returns-and-refunds",
+   "help/how-to-return-an-item",
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "policies/order-changes"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "ordinary",
+  "question": "How can I talk to a human agent?",
+  "rank": 1,
+  "top": [
+   "help/contact-support",
+   "policies/privacy",
+   "help/contact-support",
+   "staff/escalation-contacts",
+   "policies/warranty"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "By what time do I have to buy something so that it goes out today?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "policies/shipping",
+   "policies/payment-methods",
+   "policies/returns-and-refunds"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "The app says my parcel was dropped off, but there is nothing at my door. How long should I wait before writing to you?",
+  "rank": 1,
+  "top": [
+   "policies/damaged-or-missing-items",
+   "help/track-a-package",
+   "help/track-a-package",
+   "help/how-to-return-an-item",
+   "help/reset-password"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "When does the money actually leave my account after I buy something?",
+  "rank": 1,
+  "top": [
+   "policies/payment-methods",
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "policies/shipping",
+   "policies/order-changes"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "I typed my card details wrong too many times and now I can't pay. How long am I locked out?",
+  "rank": 1,
+  "top": [
+   "policies/payment-methods",
+   "policies/payment-methods",
+   "help/reset-password",
+   "help/reset-password",
+   "policies/gift-cards"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "If I close my account, how long until my information is gone?",
+  "rank": 1,
+  "top": [
+   "policies/privacy",
+   "policies/privacy",
+   "help/reset-password",
+   "policies/order-changes",
+   "help/how-to-return-an-item"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "My watch fell on the floor and the glass cracked. Will you repair it for free?",
+  "rank": 2,
+  "top": [
+   "policies/warranty",
+   "policies/warranty",
+   "policies/damaged-or-missing-items",
+   "help/watch-wont-turn-on",
+   "help/watch-wont-turn-on"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "After you report a broken product to the company that made it, how long do they take to reply?",
+  "rank": 1,
+  "top": [
+   "policies/warranty",
+   "policies/returns-and-refunds",
+   "policies/damaged-or-missing-items",
+   "policies/damaged-or-missing-items",
+   "policies/returns-and-refunds"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "I don't own a printer. How can I send something back?",
+  "rank": 1,
+  "top": [
+   "help/how-to-return-an-item",
+   "policies/damaged-or-missing-items",
+   "policies/returns-and-refunds",
+   "policies/order-changes",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "What do you subtract if I mail a product back from Toronto?",
+  "rank": 1,
+  "top": [
+   "help/how-to-return-an-item",
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "policies/returns-and-refunds",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "My watch is completely dead, even on the charger. Which buttons wake it up?",
+  "rank": 1,
+  "top": [
+   "help/watch-wont-turn-on",
+   "help/watch-wont-turn-on",
+   "help/earbuds-one-side-silent",
+   "products/pulsefit-watch",
+   "help/earbuds-one-side-silent"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "Everything on my new big screen feels laggy at full resolution. Which cable should I use?",
+  "rank": 1,
+  "top": [
+   "help/monitor-4k-60hz",
+   "help/monitor-4k-60hz",
+   "help/monitor-no-signal",
+   "reviews/viewmax-27-monitor-3",
+   "reviews/viewmax-27-monitor-2"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "My wrist measures nine inches. Do you have a band that is long enough?",
+  "rank": 1,
+  "top": [
+   "help/watch-strap-size",
+   "help/watch-strap-size",
+   "help/watch-wont-turn-on",
+   "products/pulsefit-watch",
+   "reviews/pulsefit-watch-2"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "Can I bring the portable battery in my hand luggage when I fly?",
+  "rank": 1,
+  "top": [
+   "help/power-bank-on-planes",
+   "reviews/powercell-20k-1",
+   "products/powercell-20k",
+   "reviews/swiftcharge-65w-1",
+   "products/powercell-20k"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "How do I stop the smart speaker from listening to me?",
+  "rank": 1,
+  "top": [
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "help/earbuds-one-side-silent",
+   "help/earbuds-one-side-silent"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "reworded",
+  "question": "I use my left hand for everything. Would your mouse suit me?",
+  "rank": 1,
+  "top": [
+   "products/glidepro-mouse",
+   "reviews/glidepro-mouse-1",
+   "help/monitor-4k-60hz",
+   "products/glidepro-mouse",
+   "reviews/viewmax-27-monitor-3"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "How many watts does the USB-C port of the NW-VM27 deliver to a laptop?",
+  "rank": 1,
+  "top": [
+   "products/viewmax-27-monitor",
+   "products/swiftcharge-65w",
+   "products/powercell-20k",
+   "products/traveldock-hub",
+   "products/viewmax-27-monitor"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "What size is the VESA mount on the ViewMax monitor?",
+  "rank": 1,
+  "top": [
+   "products/viewmax-27-monitor",
+   "products/viewmax-27-monitor",
+   "products/viewmax-27-monitor",
+   "help/monitor-no-signal",
+   "reviews/viewmax-27-monitor-3"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "What does the IPX4 rating of the AeroBuds 2 allow?",
+  "rank": 1,
+  "top": [
+   "products/aerobuds-2",
+   "help/earbuds-pairing",
+   "products/aerobuds-2",
+   "help/earbuds-pairing",
+   "products/aerobuds-2"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "How long does the NW-PF1 battery last with GPS on?",
+  "rank": 1,
+  "top": [
+   "products/pulsefit-watch",
+   "products/pulsefit-watch",
+   "products/glidepro-mouse",
+   "products/pulsefit-watch",
+   "products/typemaster-keyboard"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "Which iOS version does the PulseFit need?",
+  "rank": 1,
+  "top": [
+   "products/pulsefit-watch",
+   "help/watch-strap-size",
+   "help/watch-strap-size",
+   "help/watch-wont-turn-on",
+   "products/pulsefit-watch"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "Which smart-home standards does the HomeHub support?",
+  "rank": 1,
+  "top": [
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/traveldock-hub",
+   "products/traveldock-hub"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "How does the SwiftCharge split its power between two devices?",
+  "rank": 1,
+  "top": [
+   "products/swiftcharge-65w",
+   "reviews/swiftcharge-65w-1",
+   "products/swiftcharge-65w",
+   "help/earbuds-pairing",
+   "products/powercell-20k"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "What is the capacity of the NW-PC20 in mAh?",
+  "rank": 1,
+  "top": [
+   "products/powercell-20k",
+   "products/powercell-20k",
+   "products/pulsefit-watch",
+   "help/power-bank-on-planes",
+   "products/swiftcharge-65w"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "How many devices can the TypeMaster connect to over Bluetooth?",
+  "rank": 1,
+  "top": [
+   "products/typemaster-keyboard",
+   "products/typemaster-keyboard",
+   "help/earbuds-pairing",
+   "reviews/typemaster-keyboard-1",
+   "products/glidepro-mouse"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "How many square feet does one MeshLink unit cover?",
+  "rank": 1,
+  "top": [
+   "products/meshlink-router",
+   "reviews/meshlink-router-1",
+   "products/meshlink-router",
+   "help/router-setup",
+   "products/meshlink-router"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "What frame rate does the ClearCam record at in 1080p?",
+  "rank": 1,
+  "top": [
+   "products/clearcam-webcam",
+   "products/clearcam-webcam",
+   "help/monitor-4k-60hz",
+   "products/viewmax-27-monitor",
+   "products/traveldock-hub"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "What resolution and refresh rate does the HDMI port of the TravelDock support?",
+  "rank": 1,
+  "top": [
+   "products/traveldock-hub",
+   "products/traveldock-hub",
+   "help/monitor-4k-60hz",
+   "products/viewmax-27-monitor",
+   "help/monitor-4k-60hz"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "How do I do a factory reset of the AeroBuds 2?",
+  "rank": 1,
+  "top": [
+   "help/earbuds-one-side-silent",
+   "help/earbuds-pairing",
+   "staff/known-product-issues",
+   "help/earbuds-pairing",
+   "products/aerobuds-2"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "Which port of the MeshLink router does the modem go into?",
+  "rank": 1,
+  "top": [
+   "help/router-setup",
+   "products/meshlink-router",
+   "help/router-setup",
+   "products/meshlink-router",
+   "reviews/meshlink-router-2"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "specific",
+  "question": "Which inputs does the SoundBar Mini have?",
+  "rank": 1,
+  "top": [
+   "products/soundbar-mini",
+   "products/soundbar-mini",
+   "reviews/soundbar-mini-1",
+   "products/homehub-speaker",
+   "products/traveldock-hub"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "What do other buyers say about the monitor's built-in speakers?",
+  "rank": 1,
+  "top": [
+   "reviews/viewmax-27-monitor-2",
+   "reviews/soundbar-mini-1",
+   "reviews/viewmax-27-monitor-1",
+   "reviews/viewmax-27-monitor-3",
+   "staff/supplier-costs"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "Do the AeroBuds stay in place when people go running?",
+  "rank": 1,
+  "top": [
+   "reviews/aerobuds-2-2",
+   "products/aerobuds-2",
+   "help/earbuds-pairing",
+   "help/earbuds-pairing",
+   "staff/known-product-issues"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "How many hours do buyers really get out of the earbuds on one charge?",
+  "rank": 2,
+  "top": [
+   "products/aerobuds-2",
+   "reviews/aerobuds-2-1",
+   "products/pulsefit-watch",
+   "products/powercell-20k",
+   "staff/known-product-issues"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "Has anyone had skin trouble with the watch strap?",
+  "rank": 1,
+  "top": [
+   "reviews/pulsefit-watch-2",
+   "help/watch-strap-size",
+   "help/watch-strap-size",
+   "help/watch-wont-turn-on",
+   "reviews/pulsefit-watch-1"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "Can people read the PulseFit display outdoors in sunshine?",
+  "rank": 1,
+  "top": [
+   "reviews/pulsefit-watch-1",
+   "products/pulsefit-watch",
+   "help/watch-wont-turn-on",
+   "help/watch-strap-size",
+   "help/watch-strap-size"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "Do customers find the TypeMaster too noisy for an office?",
+  "rank": 1,
+  "top": [
+   "reviews/typemaster-keyboard-1",
+   "reviews/typemaster-keyboard-2",
+   "reviews/viewmax-27-monitor-2",
+   "products/typemaster-keyboard",
+   "products/typemaster-keyboard"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "Do the letters on the keyboard's keys wear off?",
+  "rank": 1,
+  "top": [
+   "reviews/typemaster-keyboard-2",
+   "products/typemaster-keyboard",
+   "reviews/typemaster-keyboard-1",
+   "products/typemaster-keyboard",
+   "products/typemaster-keyboard"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "Do reviewers complain that the router loses its connection?",
+  "rank": 1,
+  "top": [
+   "reviews/meshlink-router-2",
+   "reviews/meshlink-router-1",
+   "products/meshlink-router",
+   "help/router-setup",
+   "reviews/aerobuds-2-2"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "How heavy is the power bank, according to people who own it?",
+  "rank": 1,
+  "top": [
+   "reviews/powercell-20k-1",
+   "help/power-bank-on-planes",
+   "products/powercell-20k",
+   "products/powercell-20k",
+   "reviews/swiftcharge-65w-1"
+  ]
+ },
+ {
+  "mode": "dense",
+  "group": "review",
+  "question": "Has the GlidePro helped anyone with a sore wrist?",
+  "rank": 1,
+  "top": [
+   "reviews/glidepro-mouse-1",
+   "products/glidepro-mouse",
+   "products/glidepro-mouse",
+   "reviews/pulsefit-watch-2",
+   "help/watch-strap-size"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "What is your return policy?",
+  "rank": 4,
+  "top": [
+   "policies/returns-and-refunds",
+   "help/how-to-return-an-item",
+   "help/how-to-return-an-item",
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Do you ship to Canada?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "help/track-a-package",
+   "policies/order-changes"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "How much does express shipping cost?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "policies/shipping",
+   "policies/damaged-or-missing-items",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Which payment methods do you accept?",
+  "rank": 1,
+  "top": [
+   "policies/payment-methods",
+   "policies/gift-cards",
+   "policies/payment-methods",
+   "policies/payment-methods",
+   "policies/payment-methods"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Can I return the smart watch from order NW-10377? It doesn't fit my wrist.",
+  "rank": 2,
+  "top": [
+   "help/watch-strap-size",
+   "policies/returns-and-refunds",
+   "products/pulsefit-watch",
+   "policies/order-changes",
+   "help/watch-strap-size"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "How do I reset my account password?",
+  "rank": 1,
+  "top": [
+   "help/reset-password",
+   "help/reset-password",
+   "help/router-setup",
+   "help/reset-password",
+   "policies/privacy"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Do you have a discount for first-time customers?",
+  "rank": 1,
+  "top": [
+   "policies/promotions",
+   "staff/employee-discount-program",
+   "staff/employee-discount-program",
+   "policies/promotions",
+   "help/earbuds-pairing"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "What are your customer support hours?",
+  "rank": 2,
+  "top": [
+   "help/contact-support",
+   "help/contact-support",
+   "policies/privacy",
+   "policies/warranty",
+   "products/aerobuds-2"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "My earbuds arrived with a scratched case. What should I do?",
+  "rank": null,
+  "top": [
+   "help/earbuds-one-side-silent",
+   "help/earbuds-one-side-silent",
+   "policies/returns-and-refunds",
+   "products/aerobuds-2",
+   "help/earbuds-pairing"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Can I change the shipping address on an order that hasn't shipped yet?",
+  "rank": 1,
+  "top": [
+   "policies/order-changes",
+   "policies/order-changes",
+   "policies/shipping",
+   "policies/order-changes",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Is standard shipping free?",
+  "rank": 1,
+  "top": [
+   "policies/shipping",
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "policies/shipping",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "How long does a refund take to show up on my card after you receive a return?",
+  "rank": 1,
+  "top": [
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "staff/refund-exceptions",
+   "policies/payment-methods"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Can I pay with a gift card?",
+  "rank": 1,
+  "top": [
+   "policies/gift-cards",
+   "policies/gift-cards",
+   "policies/payment-methods",
+   "policies/gift-cards",
+   "policies/returns-and-refunds"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Do you price match other stores?",
+  "rank": 1,
+  "top": [
+   "policies/promotions",
+   "staff/escalation-contacts",
+   "policies/promotions",
+   "policies/promotions",
+   "help/watch-strap-size"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "How do I track my package?",
+  "rank": 1,
+  "top": [
+   "help/track-a-package",
+   "help/track-a-package",
+   "policies/damaged-or-missing-items",
+   "help/how-to-return-an-item",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Can I cancel an order after placing it?",
+  "rank": 1,
+  "top": [
+   "policies/order-changes",
+   "policies/order-changes",
+   "policies/order-changes",
+   "policies/payment-methods",
+   "staff/refund-exceptions"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "What warranty comes with the 4K monitor?",
+  "rank": 1,
+  "top": [
+   "policies/warranty",
+   "products/viewmax-27-monitor",
+   "products/viewmax-27-monitor",
+   "help/monitor-4k-60hz",
+   "reviews/viewmax-27-monitor-2"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "Do I need the original packaging to return something?",
+  "rank": 1,
+  "top": [
+   "policies/returns-and-refunds",
+   "policies/returns-and-refunds",
+   "help/how-to-return-an-item",
+   "policies/damaged-or-missing-items",
+   "help/how-to-return-an-item"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "ordinary",
+  "question": "How can I talk to a human agent?",
+  "rank": 1,
+  "top": [
+   "help/contact-support",
+   "policies/privacy",
+   "staff/refund-exceptions",
+   "help/contact-support",
+   "staff/escalation-contacts"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "By what time do I have to buy something so that it goes out today?",
+  "rank": 2,
+  "top": [
+   "policies/damaged-or-missing-items",
+   "policies/shipping",
+   "help/how-to-return-an-item",
+   "products/powercell-20k",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "The app says my parcel was dropped off, but there is nothing at my door. How long should I wait before writing to you?",
+  "rank": 1,
+  "top": [
+   "policies/damaged-or-missing-items",
+   "help/watch-wont-turn-on",
+   "help/track-a-package",
+   "help/how-to-return-an-item",
+   "help/track-a-package"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "When does the money actually leave my account after I buy something?",
+  "rank": 3,
+  "top": [
+   "policies/returns-and-refunds",
+   "policies/privacy",
+   "policies/payment-methods",
+   "policies/returns-and-refunds",
+   "policies/damaged-or-missing-items"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "I typed my card details wrong too many times and now I can't pay. How long am I locked out?",
+  "rank": 1,
+  "top": [
+   "policies/payment-methods",
+   "policies/damaged-or-missing-items",
+   "policies/privacy",
+   "policies/gift-cards",
+   "policies/payment-methods"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "If I close my account, how long until my information is gone?",
+  "rank": 1,
+  "top": [
+   "policies/privacy",
+   "policies/privacy",
+   "products/clearcam-webcam",
+   "policies/order-changes",
+   "staff/employee-discount-program"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "My watch fell on the floor and the glass cracked. Will you repair it for free?",
+  "rank": 2,
+  "top": [
+   "policies/warranty",
+   "policies/warranty",
+   "help/how-to-return-an-item",
+   "help/watch-wont-turn-on",
+   "help/watch-wont-turn-on"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "After you report a broken product to the company that made it, how long do they take to reply?",
+  "rank": 2,
+  "top": [
+   "staff/refund-exceptions",
+   "policies/warranty",
+   "policies/damaged-or-missing-items",
+   "policies/returns-and-refunds",
+   "staff/supplier-costs"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "I don't own a printer. How can I send something back?",
+  "rank": 2,
+  "top": [
+   "policies/damaged-or-missing-items",
+   "help/how-to-return-an-item",
+   "reviews/viewmax-27-monitor-2",
+   "policies/gift-cards",
+   "help/router-setup"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "What do you subtract if I mail a product back from Toronto?",
+  "rank": 1,
+  "top": [
+   "help/how-to-return-an-item",
+   "help/router-setup",
+   "policies/returns-and-refunds",
+   "policies/warranty",
+   "policies/shipping"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "My watch is completely dead, even on the charger. Which buttons wake it up?",
+  "rank": 1,
+  "top": [
+   "help/watch-wont-turn-on",
+   "reviews/pulsefit-watch-1",
+   "help/watch-wont-turn-on",
+   "products/pulsefit-watch",
+   "help/earbuds-one-side-silent"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "Everything on my new big screen feels laggy at full resolution. Which cable should I use?",
+  "rank": 1,
+  "top": [
+   "help/monitor-4k-60hz",
+   "help/monitor-no-signal",
+   "help/monitor-4k-60hz",
+   "products/pulsefit-watch",
+   "help/watch-wont-turn-on"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "My wrist measures nine inches. Do you have a band that is long enough?",
+  "rank": 1,
+  "top": [
+   "help/watch-strap-size",
+   "help/watch-wont-turn-on",
+   "help/watch-strap-size",
+   "reviews/typemaster-keyboard-1",
+   "reviews/glidepro-mouse-1"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "Can I bring the portable battery in my hand luggage when I fly?",
+  "rank": 1,
+  "top": [
+   "help/power-bank-on-planes",
+   "products/glidepro-mouse",
+   "products/typemaster-keyboard",
+   "reviews/powercell-20k-1",
+   "products/glidepro-mouse"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "How do I stop the smart speaker from listening to me?",
+  "rank": 2,
+  "top": [
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/aerobuds-2",
+   "reviews/soundbar-mini-1"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "reworded",
+  "question": "I use my left hand for everything. Would your mouse suit me?",
+  "rank": 1,
+  "top": [
+   "products/glidepro-mouse",
+   "reviews/glidepro-mouse-1",
+   "help/monitor-4k-60hz",
+   "products/glidepro-mouse",
+   "reviews/viewmax-27-monitor-3"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "How many watts does the USB-C port of the NW-VM27 deliver to a laptop?",
+  "rank": 1,
+  "top": [
+   "products/viewmax-27-monitor",
+   "products/swiftcharge-65w",
+   "help/monitor-no-signal",
+   "products/traveldock-hub",
+   "products/powercell-20k"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "What size is the VESA mount on the ViewMax monitor?",
+  "rank": 1,
+  "top": [
+   "products/viewmax-27-monitor",
+   "products/viewmax-27-monitor",
+   "help/monitor-no-signal",
+   "products/viewmax-27-monitor",
+   "reviews/viewmax-27-monitor-3"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "What does the IPX4 rating of the AeroBuds 2 allow?",
+  "rank": 1,
+  "top": [
+   "products/aerobuds-2",
+   "help/earbuds-pairing",
+   "help/earbuds-pairing",
+   "products/aerobuds-2",
+   "products/aerobuds-2"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "How long does the NW-PF1 battery last with GPS on?",
+  "rank": 1,
+  "top": [
+   "products/pulsefit-watch",
+   "products/pulsefit-watch",
+   "products/typemaster-keyboard",
+   "products/glidepro-mouse",
+   "products/pulsefit-watch"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "Which iOS version does the PulseFit need?",
+  "rank": 1,
+  "top": [
+   "products/pulsefit-watch",
+   "help/watch-wont-turn-on",
+   "help/watch-strap-size",
+   "help/watch-strap-size",
+   "products/pulsefit-watch"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "Which smart-home standards does the HomeHub support?",
+  "rank": 1,
+  "top": [
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/homehub-speaker",
+   "products/traveldock-hub",
+   "products/meshlink-router"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "How does the SwiftCharge split its power between two devices?",
+  "rank": 1,
+  "top": [
+   "products/swiftcharge-65w",
+   "help/earbuds-pairing",
+   "products/swiftcharge-65w",
+   "reviews/swiftcharge-65w-1",
+   "products/powercell-20k"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "What is the capacity of the NW-PC20 in mAh?",
+  "rank": 1,
+  "top": [
+   "products/powercell-20k",
+   "products/powercell-20k",
+   "products/pulsefit-watch",
+   "products/pulsefit-watch",
+   "products/typemaster-keyboard"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "How many devices can the TypeMaster connect to over Bluetooth?",
+  "rank": 1,
+  "top": [
+   "products/typemaster-keyboard",
+   "products/typemaster-keyboard",
+   "products/glidepro-mouse",
+   "help/earbuds-pairing",
+   "products/swiftcharge-65w"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "How many square feet does one MeshLink unit cover?",
+  "rank": 1,
+  "top": [
+   "products/meshlink-router",
+   "reviews/meshlink-router-1",
+   "products/meshlink-router",
+   "help/router-setup",
+   "products/meshlink-router"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "What frame rate does the ClearCam record at in 1080p?",
+  "rank": 1,
+  "top": [
+   "products/clearcam-webcam",
+   "products/clearcam-webcam",
+   "help/monitor-4k-60hz",
+   "products/pulsefit-watch",
+   "products/viewmax-27-monitor"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "What resolution and refresh rate does the HDMI port of the TravelDock support?",
+  "rank": 1,
+  "top": [
+   "products/traveldock-hub",
+   "products/traveldock-hub",
+   "products/viewmax-27-monitor",
+   "help/monitor-no-signal",
+   "help/monitor-4k-60hz"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "How do I do a factory reset of the AeroBuds 2?",
+  "rank": 1,
+  "top": [
+   "help/earbuds-one-side-silent",
+   "help/earbuds-pairing",
+   "products/aerobuds-2",
+   "help/earbuds-pairing",
+   "staff/known-product-issues"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "Which port of the MeshLink router does the modem go into?",
+  "rank": 1,
+  "top": [
+   "help/router-setup",
+   "products/meshlink-router",
+   "help/router-setup",
+   "products/meshlink-router",
+   "reviews/meshlink-router-2"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "specific",
+  "question": "Which inputs does the SoundBar Mini have?",
+  "rank": 1,
+  "top": [
+   "products/soundbar-mini",
+   "products/soundbar-mini",
+   "reviews/soundbar-mini-1",
+   "help/monitor-no-signal",
+   "reviews/viewmax-27-monitor-2"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "What do other buyers say about the monitor's built-in speakers?",
+  "rank": 1,
+  "top": [
+   "reviews/viewmax-27-monitor-2",
+   "reviews/viewmax-27-monitor-3",
+   "reviews/soundbar-mini-1",
+   "staff/refund-exceptions",
+   "help/monitor-no-signal"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "Do the AeroBuds stay in place when people go running?",
+  "rank": 2,
+  "top": [
+   "help/earbuds-pairing",
+   "reviews/aerobuds-2-2",
+   "products/aerobuds-2",
+   "help/earbuds-one-side-silent",
+   "help/earbuds-pairing"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "How many hours do buyers really get out of the earbuds on one charge?",
+  "rank": 2,
+  "top": [
+   "products/aerobuds-2",
+   "reviews/aerobuds-2-1",
+   "help/earbuds-one-side-silent",
+   "products/pulsefit-watch",
+   "products/powercell-20k"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "Has anyone had skin trouble with the watch strap?",
+  "rank": 2,
+  "top": [
+   "help/watch-strap-size",
+   "reviews/pulsefit-watch-2",
+   "help/watch-strap-size",
+   "help/watch-wont-turn-on",
+   "policies/warranty"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "Can people read the PulseFit display outdoors in sunshine?",
+  "rank": 1,
+  "top": [
+   "reviews/pulsefit-watch-1",
+   "products/pulsefit-watch",
+   "help/watch-wont-turn-on",
+   "help/watch-strap-size",
+   "help/monitor-4k-60hz"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "Do customers find the TypeMaster too noisy for an office?",
+  "rank": 1,
+  "top": [
+   "reviews/typemaster-keyboard-1",
+   "reviews/typemaster-keyboard-2",
+   "products/typemaster-keyboard",
+   "products/typemaster-keyboard",
+   "policies/damaged-or-missing-items"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "Do the letters on the keyboard's keys wear off?",
+  "rank": 1,
+  "top": [
+   "reviews/typemaster-keyboard-2",
+   "products/typemaster-keyboard",
+   "products/typemaster-keyboard",
+   "reviews/typemaster-keyboard-1",
+   "products/typemaster-keyboard"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "Do reviewers complain that the router loses its connection?",
+  "rank": 1,
+  "top": [
+   "reviews/meshlink-router-2",
+   "products/meshlink-router",
+   "reviews/meshlink-router-1",
+   "help/router-setup",
+   "help/router-setup"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "How heavy is the power bank, according to people who own it?",
+  "rank": 1,
+  "top": [
+   "reviews/powercell-20k-1",
+   "products/powercell-20k",
+   "help/power-bank-on-planes",
+   "products/powercell-20k",
+   "reviews/swiftcharge-65w-1"
+  ]
+ },
+ {
+  "mode": "hybrid",
+  "group": "review",
+  "question": "Has the GlidePro helped anyone with a sore wrist?",
+  "rank": 1,
+  "top": [
+   "reviews/glidepro-mouse-1",
+   "products/glidepro-mouse",
+   "products/glidepro-mouse",
+   "policies/warranty",
+   "help/watch-strap-size"
+  ]
+ }
+]
