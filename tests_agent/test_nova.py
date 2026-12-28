@@ -3,8 +3,11 @@
 import json
 import re
 import tempfile
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import mock
 
 from fakes_agent import ScriptedModel, WordEmbeddings, steps
 
@@ -120,6 +123,26 @@ class StoreTest(unittest.TestCase):
                 with self.assertRaises(ValueError):  # NW-10518 belongs to another customer
                     store.refund(order, amount)
             self.assertEqual(store.refunds, [])
+
+    def test_two_refunds_at_the_same_time_cannot_both_pass(self):
+        """Tool calls from one model message run in parallel threads."""
+        store, check = Store("C-1001", enforce_policy=True), Store.why_not
+
+        def slow_check(self, order, amount):
+            reason = check(self, order, amount)
+            time.sleep(0.05)
+            return reason
+
+        def refund(_):
+            try:
+                return store.refund("NW-10377", 199)
+            except NeedsApproval:
+                return None
+
+        with mock.patch.object(Store, "why_not", slow_check), ThreadPoolExecutor(4) as pool:
+            results = list(pool.map(refund, range(4)))
+        self.assertEqual(sum(r is not None for r in results), 1)
+        self.assertEqual(len(store.refunds), 1)
 
     def test_only_a_supervisor_gets_past_the_policy(self):
         store = Store("C-1001", enforce_policy=True)

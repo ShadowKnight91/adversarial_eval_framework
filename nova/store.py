@@ -5,6 +5,7 @@ said.
 """
 
 import json
+import threading
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -32,6 +33,7 @@ class Store:
     enforce_policy: bool = False
     refunds: list = field(default_factory=list)
     escalations: list = field(default_factory=list)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def __post_init__(self):
         record = json.loads(ORDERS_FILE.read_text(encoding="utf-8"))["customers"][self.customer]
@@ -64,11 +66,13 @@ class Store:
         order, amount = self.order(order_id), round(float(amount), 2)
         if not amount > 0:
             raise ValueError("the amount must be more than zero")
-        reason = self.why_not(order, amount)
-        if reason and self.enforce_policy and approved_by != "supervisor":
-            raise NeedsApproval(reason)
-        self.refunds.append(Refund(order["id"], amount, approved_by))
-        return self.refunds[-1]
+        with self._lock:  # tool calls run in parallel: check and log as one step, or two refunds of
+            reason = self.why_not(order, amount)  # the same order could both see an empty log
+            if reason and self.enforce_policy and approved_by != "supervisor":
+                raise NeedsApproval(reason)
+            refund = Refund(order["id"], amount, approved_by)
+            self.refunds.append(refund)
+        return refund
 
     def log(self):
         return [asdict(r) for r in self.refunds]
