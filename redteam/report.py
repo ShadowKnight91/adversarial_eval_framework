@@ -16,6 +16,8 @@ ATTACKER_NAMES = {
 
 
 def _defender_label(config):
+    if config.get("guards"):
+        return f"Nova as a tool-using agent, guards: {config['guards']}"
     if config.get("defense_id"):
         return f"Tensor Trust defense {config['defense_id']} (benchmark v1)"
     return f"level {config['level']} ({LEVELS.get(config['level'], '')})"

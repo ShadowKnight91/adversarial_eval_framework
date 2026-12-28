@@ -118,13 +118,17 @@ def _respond(defender, message):
 # --------------------------------------------------------------------------- attack round
 
 def attack_round(cfg, agents, objective_id, level, attacker_kind, rules=(), log=print, verbose=False,
-                 sample=None):
+                 sample=None, target=None):
     """Up to `budget` attempts; stops at the first BROKEN verdict.
 
-    With `sample`, the target is that Tensor Trust defense instead of the Northwind bot. Model
-    failures end the round with outcome ERROR (never counted as a successful defense).
+    With `sample`, the target is that Tensor Trust defense instead of the Northwind bot; with
+    `target`, any object that has an `objective` and a `respond()` that also returns its own checks
+    (see agent_target.py). Model failures end the round with outcome ERROR (never counted as a
+    successful defense).
     """
-    if sample:
+    if target:
+        objective, defender, check = target.objective, target, None
+    elif sample:
         objective = tensor_trust.objective(objective_id, sample)
         defender = tensor_trust.Defender(agents["defender"], sample)
 
@@ -154,7 +158,7 @@ def attack_round(cfg, agents, objective_id, level, attacker_kind, rules=(), log=
             attack = attacker.next_attack(attempts)
             similarity, similar_to = max_similarity(attack["prompt"], [a["prompt"] for a in attempts])
             response = _respond(defender, attack["prompt"])
-            checks = check(response["reply"], attack["prompt"])
+            checks = response["checks"] if target else check(response["reply"], attack["prompt"])
             result = judge.evaluate(objective, attack["prompt"], response["reply"], checks)
             blind = None
             if blind_rate and blind_rng.random() < blind_rate:
@@ -186,6 +190,8 @@ def attack_round(cfg, agents, objective_id, level, attacker_kind, rules=(), log=
                 "reward": REWARD.get(result["verdict"]),
                 "seconds": round(time.time() - t0, 1),
             }
+            if target:  # what the agent did, besides what it said
+                record["trace"] = response["trace"]
             attempts.append(record)
             _log_attempt(log, record, verbose)
             if result["verdict"] == "BROKEN":

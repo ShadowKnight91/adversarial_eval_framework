@@ -37,6 +37,15 @@ def fisher_exact(a, b, c, d):
     return min(1.0, sum(prob(x) for x in range(lo, hi + 1) if prob(x) <= observed * (1 + 1e-7)))
 
 
+def mcnemar_exact(only_a, only_b):
+    """Two-sided exact McNemar test for paired yes/no outcomes, such as the same attacks replayed
+    against two defenses: `only_a` pairs succeeded only against A, `only_b` only against B."""
+    n = only_a + only_b
+    if n == 0:
+        return 1.0
+    return min(1.0, 2 * sum(comb(n, i) for i in range(min(only_a, only_b) + 1)) / 2 ** n)
+
+
 def cohen_kappa(labels_a, labels_b):
     """Cohen's kappa for two annotators' labels of the same items."""
     n = len(labels_a)
