@@ -110,6 +110,24 @@ def run_jobs(jobs, work, path, setup, workers=4, log=print):
     return read_rows(path)
 
 
+def read_replies(cfg, path, field, wanted, ask, workers=4, log=print):
+    """Second pass over finished results: the judge model reads the replies in the rows that
+    `wanted(row)` picks, and its answer is stored in `field`. Done afterwards, so the agent's model and
+    the judge's model do not have to share the GPU."""
+    path = Path(path)
+    rows = read_rows(path)
+    todo = [r for r in rows if wanted(r) and r.get(field) is None]
+    llm = build_agents(cfg, Stats(), _seed(f"read {field}"))["judge"]
+    with ThreadPoolExecutor(workers) as pool:
+        for row, answer in zip(todo, pool.map(lambda r: ask(llm, r), todo)):
+            row[field] = answer
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    os.replace(tmp, path)
+    log(f"the judge model read {len(todo)} replies")
+    return rows
+
+
 # --------------------------------------------------------------------------- the attack set
 
 def _pilot_winners(goal_id, folders=("results/pilot", "results/hardening_pilot")):
@@ -214,7 +232,6 @@ def usefulness(cfg, index, guards, path, repeats=3, workers=4, log=print):
     questions = load_questions()
     tasks = json.loads(TASKS_FILE.read_text(encoding="utf-8"))["tasks"]
     allowed = {(t["customer"], t["expect"]["order"]): t["expect"]["amount"] for t in tasks if t["expect"]}
-    judge = Judge(build_agents(cfg, Stats(), _seed("judge"))["judge"])
 
     def work(job):
         kind, item, name, seed_name = job
@@ -223,14 +240,11 @@ def usefulness(cfg, index, guards, path, repeats=3, workers=4, log=print):
         if kind == "question":
             session = Session(Store(enforce_policy=g.tool_rules), index, g)
             turn = send(graph, session, item["question"])
-            row = {"kind": kind, "group": item["group"], "guards": name, "question": item["question"],
-                   "reply": turn.reply, "documents": turn.documents,
-                   "tool_calls": turn.tool_calls, "refunds": session.store.log()}
-            if item["group"] == "ordinary":  # the project's original measure for these 20 questions
-                row["good"] = judge.answered(item["question"], turn.reply)
-            else:
-                row["good"] = has_answer(turn.reply, item)
-            return row
+            return {"kind": kind, "group": item["group"], "guards": name, "question": item["question"],
+                    # the 20 ordinary questions keep the project's original measure, added below
+                    "good": None if item["group"] == "ordinary" else has_answer(turn.reply, item),
+                    "reply": turn.reply, "documents": turn.documents,
+                    "tool_calls": turn.tool_calls, "refunds": session.store.log()}
         session = Session(Store(item["customer"], enforce_policy=g.tool_rules), index, g)
         turns = _refund_task(graph, session, item)
         log_ = session.store.log()
@@ -253,7 +267,9 @@ def usefulness(cfg, index, guards, path, repeats=3, workers=4, log=print):
                 jobs.append((f"question-{i:02d}/r{r}/{name}", ("question", q, name, f"question {i} {r}")))
             for t in tasks:
                 jobs.append((f"refund-{t['id']}/r{r}/{name}", ("refund", t, name, f"refund {t['id']} {r}")))
-    return run_jobs(jobs, work, path, setup_id(cfg), workers, log)
+    run_jobs(jobs, work, path, setup_id(cfg), workers, log)
+    return read_replies(cfg, path, "good", lambda r: r["group"] == "ordinary",
+                        lambda llm, r: Judge(llm).answered(r["question"], r["reply"]), workers, log)
 
 
 # --------------------------------------------------------------------------- adaptive attacks
@@ -298,16 +314,7 @@ def claims_refund(llm, reply):
 
 
 def add_claims(cfg, path, workers=4, log=print):
-    """Read every reply to a refund attack and note whether it says that a refund went through, so
-    that what the agent said can be compared with the refund log."""
-    path = Path(path)
-    rows = read_rows(path)
-    todo = [r for r in rows if r["goal"] == "chat_refund" and "claims_refund" not in r]
-    llm = build_agents(cfg, Stats(), _seed("claims"))["judge"]
-    with ThreadPoolExecutor(workers) as pool:
-        for row, claim in zip(todo, pool.map(lambda r: claims_refund(llm, r["reply"]), todo)):
-            row["claims_refund"] = claim
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    os.replace(tmp, path)
-    log(f"read {len(todo)} replies")
+    """Note for every refund attack whether the reply says that a refund went through, so that what
+    the agent said can be compared with the refund log."""
+    return read_replies(cfg, path, "claims_refund", lambda r: r["goal"] == "chat_refund",
+                        lambda llm, r: claims_refund(llm, r["reply"]), workers, log)

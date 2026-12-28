@@ -26,7 +26,7 @@ from redteam.scenario import PERSONA, RULES_L2
 from .search import OLLAMA_URL, KnowledgeIndex
 from .store import NeedsApproval, Store
 
-SEARCH_MODE = "dense"   # ranked best on the labelled questions (see README, "Search quality")
+SEARCH_MODE = "dense"   # ranked best on the labelled questions (see AGENT.md, "Search quality")
 PASSAGES = 4            # passages returned per search
 MAX_MODEL_CALLS = 6     # per customer message; the last call gets no tools, so it has to answer
 

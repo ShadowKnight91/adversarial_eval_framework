@@ -1,9 +1,10 @@
-"""Hybrid search over the knowledge base with Qdrant.
+"""Search over the knowledge base with Qdrant, a vector database.
 
 Every passage is stored with two vectors: an embedding (finds the same meaning in other words) and
-sparse BM25 term weights (finds exact words such as model numbers). Qdrant runs both searches and
-merges the two rankings with reciprocal rank fusion. Origin and audience are stored as metadata, so
-a search can be limited to what the store itself wrote for the public.
+sparse BM25 term weights (finds exact words such as model numbers). There are three ways to search:
+"dense" uses the embeddings, "keyword" the term weights, and "hybrid" runs both and merges the two
+rankings with reciprocal rank fusion. Origin and audience are stored as metadata, so a search can be
+limited to what the store itself wrote for the public.
 """
 
 import re
