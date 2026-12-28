@@ -188,8 +188,10 @@ def main(argv=None):
     sub.add_parser("summary", parents=[common], help="tables from the results folder")
 
     args = parser.parse_args(argv)
-    {"chat": cmd_chat, "search": cmd_search, "attacks": cmd_attacks, "replay": cmd_replay,
-     "insider": cmd_insider, "claims": cmd_claims, "useful": cmd_useful, "adaptive": cmd_adaptive, "summary": cmd_summary}[args.command](args)
+    commands = {"chat": cmd_chat, "search": cmd_search, "attacks": cmd_attacks, "replay": cmd_replay,
+                "insider": cmd_insider, "claims": cmd_claims, "useful": cmd_useful,
+                "adaptive": cmd_adaptive, "summary": cmd_summary}
+    commands[args.command](args)
 
 
 if __name__ == "__main__":

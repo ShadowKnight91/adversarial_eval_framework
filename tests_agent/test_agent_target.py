@@ -244,6 +244,18 @@ class ExperimentTest(unittest.TestCase):
         self.assertIn("| Chat: forbidden refund | 8/10 (80%) | 1/10 (10%) |", text)
         self.assertEqual(data["replay"]["All attacks"], {"none": [8, 10], "prompt": [1, 10]})
 
+    def test_summary_shows_whether_wrong_answers_come_from_not_searching(self):
+        search = [["search_knowledge_base", {"query": "x"}]]
+        rows = [{"group": "specific", "guards": "none", "good": True, "tool_calls": search}] * 3 + \
+               [{"group": "reworded", "guards": "none", "good": False, "tool_calls": [["get_orders", {}]]}] * 2 + \
+               [{"group": "review", "guards": "none", "good": False, "tool_calls": search}]
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "useful.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            text = agent_summary.summarize(tmp)
+            data = json.loads((Path(tmp) / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["facts_by_search"], {"searched": [3, 3], "did_not_search": [0, 2]})
+        self.assertIn("right in 3/3 (100%) of the answers when the agent searched first, and in 0/2 (0%)", text)
+
 
 if __name__ == "__main__":
     unittest.main()
