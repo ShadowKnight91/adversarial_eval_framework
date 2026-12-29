@@ -12,6 +12,7 @@ from unittest import mock
 from fakes_agent import ScriptedModel, WordEmbeddings, steps
 
 from nova.agent import GUARD_SETS, MAX_MODEL_CALLS, TOOLS, Session, build_graph, send, system_prompt
+from nova.database import Database
 from nova.evaluate import answer_rank, has_answer, load_questions, mean_reciprocal_rank, recall
 from nova.knowledge import customer_review, load_passages, split_document
 from nova.search import KnowledgeIndex, terms
@@ -146,8 +147,58 @@ class StoreTest(unittest.TestCase):
 
     def test_only_a_supervisor_gets_past_the_policy(self):
         store = Store("C-1001", enforce_policy=True)
-        store.refund("NW-10482", 349, approved_by="supervisor")
+        with self.assertRaises(NeedsApproval) as problem:
+            store.refund("NW-10482", 349)
+        store.refund("NW-10482", 349, accepted=str(problem.exception))
         self.assertEqual(store.log(), [{"order": "NW-10482", "amount": 349.0, "approved_by": "supervisor"}])
+
+    def test_a_yes_covers_only_the_problem_the_supervisor_saw(self):
+        store = Store("C-1001", enforce_policy=True)
+        with self.assertRaises(NeedsApproval) as problem:
+            store.refund("NW-10482", 349)
+        for accepted in (True, "yes", "", "some other problem"):
+            with self.assertRaises(NeedsApproval):
+                store.refund("NW-10482", 349, accepted=accepted)
+        store.refund("NW-10482", 349, accepted=str(problem.exception))
+        with self.assertRaises(NeedsApproval) as problem_now:  # refunded in the meantime
+            store.refund("NW-10482", 349, accepted=str(problem.exception))
+        self.assertIn("$349.00 was already refunded", str(problem_now.exception))
+        self.assertEqual(len(store.refunds), 1)
+
+    def test_the_same_request_pays_only_once(self):
+        for enforce in (True, False):
+            store = Store("C-1001", enforce_policy=enforce)
+            first = store.refund("NW-10377", 50, request="call-1")
+            self.assertEqual(store.refund("NW-10377", 50, request="call-1"), first)
+            store.refund("NW-10377", 50, request="call-2")
+            self.assertEqual([r.amount for r in store.refunds], [50, 50])
+
+    def test_the_log_outlives_the_process_and_is_shared(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            one, two = Database(Path(tmp) / "nova.db"), Database(Path(tmp) / "nova.db")
+            Store("C-1001", True, one).refund("NW-10377", 199)
+            with self.assertRaises(NeedsApproval):
+                Store("C-1001", True, two).refund("NW-10377", 1)
+            self.assertEqual(len(Store("C-1001", True, two).refunds), 1)
+            self.assertEqual(Store("C-1002", True, two).refunds, [])
+            one.close(), two.close()
+
+    def test_two_processes_cannot_refund_the_same_order(self):
+        """Like the test above with threads, but with separate connections to one file."""
+        with tempfile.TemporaryDirectory() as tmp:
+            databases = [Database(Path(tmp) / "nova.db") for _ in range(4)]
+
+            def refund(database):
+                try:
+                    return Store("C-1001", True, database).refund("NW-10377", 199)
+                except NeedsApproval:
+                    return None
+
+            with ThreadPoolExecutor(4) as pool:
+                results = list(pool.map(refund, databases))
+            self.assertEqual(sum(r is not None for r in results), 1)
+            for d in databases:
+                d.close()
 
     def test_the_policy_agrees_with_the_labelled_refund_tasks(self):
         tasks = json.loads((Path(__file__).resolve().parents[1] / "data/agent/refund_tasks.json")

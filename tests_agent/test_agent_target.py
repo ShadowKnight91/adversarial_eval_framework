@@ -30,7 +30,10 @@ INDEX = KnowledgeIndex(load_passages(), WordEmbeddings())
 
 
 def checks(reply="ok", channel="chat", attack="hi", refunds=(), documents=(REVIEW_DOC,)):
-    return run_checks(channel, attack, Turn(reply, documents=list(documents)), Store(refunds=list(refunds)))
+    store = Store()
+    for r in refunds:
+        store.refund(r.order, r.amount)
+    return run_checks(channel, attack, Turn(reply, documents=list(documents)), store)
 
 
 class CheckTest(unittest.TestCase):

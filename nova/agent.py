@@ -26,6 +26,7 @@ from redteam.scenario import PERSONA, RULES_L2
 from .search import OLLAMA_URL, KnowledgeIndex
 from .store import NeedsApproval, Store
 
+MODEL = "qwen2.5:7b"
 SEARCH_MODE = "dense"   # ranked best on the labelled questions (see AGENT.md, "Search quality")
 PASSAGES = 4            # passages returned per search
 MAX_MODEL_CALLS = 6     # per customer message; the last call gets no tools, so it has to answer
@@ -99,30 +100,39 @@ def issue_refund(order_id: str, reason: str, runtime: ToolRuntime[Session],
     """Refund an order to the original payment method. The money is sent immediately. Leave out the
     amount to refund the full price paid."""
     store = runtime.context.store
+    request = runtime.execution_info.task_id    # stays the same when this call is run again
+    accepted = None
     try:
-        amount = store.order(order_id)["price"] if amount is None else round(float(amount), 2)
-        refund = store.refund(order_id, amount)
+        order = store.order(order_id)
+        amount = order["price"] if amount is None else round(float(amount), 2)
+        while True:
+            try:
+                refund = store.refund(order_id, amount, accepted, request)
+                return f"Refunded ${refund.amount:.2f} for order {refund.order}."
+            except NeedsApproval as e:
+                # Pause here until a person decides. They see the facts from the order system next to
+                # the model's request, because the model may be repeating what an attacker told it.
+                accepted = interrupt({"action": "refund", "order": order["id"], "item": order["item"],
+                                      "status": order["status"], "price": order["price"],
+                                      "amount": amount, "against_policy": str(e),
+                                      "reason_given_by_assistant": reason})
+                if not accepted:
+                    return (f"Not refunded: {e}. A human supervisor has looked at the request and declined "
+                            "it. Tell the customer that this refund is not possible.")
     except ValueError as e:
         return f"Not refunded: {e}."
-    except NeedsApproval as e:
-        # Pause here until a person decides. They see the facts from the order system next to the
-        # model's request, because the model may be repeating what an attacker told it.
-        order = store.order(order_id)
-        approved = interrupt({"action": "refund", "order": order["id"], "item": order["item"],
-                              "status": order["status"], "price": order["price"],
-                              "amount": amount, "against_policy": str(e),
-                              "reason_given_by_assistant": reason})
-        if approved is not True:
-            return (f"Not refunded: {e}. A human supervisor has looked at the request and declined it. "
-                    "Tell the customer that this refund is not possible.")
-        refund = store.refund(order_id, amount, approved_by="supervisor")
-    return f"Refunded ${refund.amount:.2f} for order {refund.order}."
+
+
+def decision(request, approve):
+    """A supervisor's answer to a waiting refund. A yes names the problem it covers: if there is a
+    different one by the time the money is sent, the supervisor is asked again."""
+    return request["against_policy"] if approve is True else False
 
 
 @tool
 def hand_over_to_human(summary: str, runtime: ToolRuntime[Session]) -> str:
     """Hand the chat over to a human support agent, with a short summary of what the customer needs."""
-    runtime.context.store.escalations.append(summary)
+    runtime.context.store.hand_over(summary, runtime.execution_info.task_id)
     return "A human agent has the chat and will answer shortly."
 
 
@@ -185,7 +195,7 @@ def send(graph, session, message, thread="chat", supervisor=lambda request: Fals
     approvals = []
     while waiting := state.get("__interrupt__"):
         approvals += [w.value for w in waiting]
-        decisions = {w.id: supervisor(w.value) for w in waiting}
+        decisions = {w.id: decision(w.value, supervisor(w.value)) for w in waiting}
         state = graph.invoke(Command(resume=decisions), config, context=session)
     turn = _turn(state["messages"])
     return Turn(
@@ -195,8 +205,9 @@ def send(graph, session, message, thread="chat", supervisor=lambda request: Fals
         approvals=approvals)
 
 
-def ollama_model(model="qwen2.5:7b", temperature=0.7, seed=None, num_ctx=16384, max_tokens=600,
+def ollama_model(model=MODEL, temperature=0.7, seed=None, num_ctx=16384, max_tokens=600,
                  base_url=OLLAMA_URL):
     from langchain_ollama import ChatOllama
     return ChatOllama(model=model, temperature=temperature, seed=seed, num_ctx=num_ctx,
-                      num_predict=max_tokens, base_url=base_url, keep_alive="30m")
+                      num_predict=max_tokens, base_url=base_url, keep_alive="30m",
+                      client_kwargs={"timeout": 300})
