@@ -19,3 +19,8 @@ data/tensor_trust/*.jsonl
 # Docker: local settings and the database of a service started without Docker
 .env
 nova.db*
+
+# Terraform: the plugin, the settings of the last deployment, and what it knows about the AWS account
+infra/.terraform/
+infra/*.auto.tfvars.json
+infra/*.tfstate*

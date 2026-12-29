@@ -6,7 +6,8 @@
 !data/agent
 !tests
 !tests_agent
-!tests_docker/scripted_ollama.py
+!tests_docker/scripted_models.py
 !run_agent.py
+!infra/deploy.py
 !requirements-docker.txt
 **/__pycache__
