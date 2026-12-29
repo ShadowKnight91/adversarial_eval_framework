@@ -14,7 +14,7 @@ added after the course, is separate and optional.
 
 | | |
 |---|---|
-| Repository | https://github.com/ShadowKnight91/agentic_ai_project_group8 (private; grader access given by the owner) |
+| Repository | This public repository holds the course project and the extension below. The graded version is in a private team repository, so links to `agentic_ai_project_group8` open only for the team and the graders. |
 | Final branch | `main` |
 | Final submission commit | [`99fb500`](https://github.com/ShadowKnight91/agentic_ai_project_group8/commit/99fb500094df7ba823e389322ed3c3e1cab5e04a) (code, results and README; any later commit only updates this table) (Milestone 2 submission: [`0c29b5b`](https://github.com/ShadowKnight91/agentic_ai_project_group8/commit/0c29b5b353922844a2487c7ab3478a0914ac820e)) |
 | Quick start | [Requirements](#requirements) → [Setup](#setup) → [Usage](#usage) → [Tests](#tests) |
@@ -519,8 +519,8 @@ AlphaEvolve (Novikov et al., 2025); the objectives map to the OWASP Top 10 for L
 ## Team contributions
 
 The project is divided into five parts, one per member; each part builds only on the parts before
-it and has its own test file ([`TEAM_PARTS.md`](TEAM_PARTS.md)). Commit links point to this
-repository.
+it and has its own test file ([`TEAM_PARTS.md`](TEAM_PARTS.md)). Commit links point to the private
+team repository.
 
 | Student | GitHub username | Specific contributions | Supporting evidence |
 |---|---|---|---|
