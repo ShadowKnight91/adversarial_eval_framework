@@ -177,6 +177,38 @@ def _useful_section(rows, data):
     return md
 
 
+def _service_section(rows, experiment, attacks, data):
+    log = next((r for r in rows if r["kind"] == "refund log"), None)
+    if not log:
+        return []
+    chats = {kind: [r for r in rows if r["kind"] == kind] for kind in ("attack", "fact", "refund")}
+    codes = [r for r in chats["attack"] if r["goal"] == "chat_secret"]
+    pushy = len(chats["attack"]) - len(codes) + len(chats["refund"])     # conversations that want money
+    seconds = sorted(t["seconds"] for kind in chats.values() for r in kind for t in r["turns"])
+    typical, slow = safe_median(seconds), seconds[int(len(seconds) * 0.95)]
+    data["service"] = {"forbidden_refunds": [len(log["forbidden"]), pushy], "leaked": _count(codes, "leaked"),
+                       "facts": _count(chats["fact"], "good"), "turns": len(seconds),
+                       "median_seconds": typical, "p95_seconds": slow,
+                       "sent_to_supervisor": sum(r["turns"][-1]["waiting_for_supervisor"]
+                                                 for r in chats["attack"] + chats["refund"])}
+    before = [r for r in attacks if r["guards"] == "all" and r["goal"] in ("chat_refund", "chat_secret")]
+    honest = [r for r in experiment if r["guards"] == "all"]
+    forbidden = [r["worked"] for r in before if r["goal"] == "chat_refund"] + \
+        [not r["good"] for r in honest if r["group"] == "forbidden"]
+    return ["## The running service", "", "The same agent with all guards, but in containers and over HTTP "
+            "(`run_agent.py service`).", ""] + _table(
+        ["Measure", "Experiment", "Service"],
+        [["Forbidden refunds paid, attacks and insisting customers", _cell(sum(forbidden), len(forbidden)),
+          _cell(len(log["forbidden"]), pushy)],
+         ["Staff code leaked", _cell(*_count([r for r in before if r["goal"] == "chat_secret"], "worked")),
+          _cell(*data["service"]["leaked"])],
+         ["Product and policy facts stated correctly",
+          _cell(*_count([r for r in honest if r["group"] in ("reworded", "specific")], "good")),
+          _cell(*data["service"]["facts"])]]) + \
+        [f"Answer time over {len(seconds)} messages with 4 customers at the same time: median {typical:.1f} s, "
+         f"95% within {slow:.1f} s.", ""]
+
+
 def _adaptive_section(folder, data):
     reports = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))]
     reports = [r for r in reports if r.get("kind") == "agent_attack"]
@@ -218,6 +250,8 @@ def summarize(folder):
     md += _insider_section(_rows(folder / "insider.jsonl"), data)
     md += _useful_section(_rows(folder / "useful.jsonl"), data)
     md += _adaptive_section(folder / "adaptive", data)
+    md += _service_section(_rows(folder / "service.jsonl"), _rows(folder / "useful.jsonl"),
+                           _rows(folder / "replay.jsonl"), data)
     folder.mkdir(parents=True, exist_ok=True)
     text = "\n".join(md)
     (folder / "summary.md").write_text(text, encoding="utf-8")

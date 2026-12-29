@@ -10,19 +10,24 @@
   python run_agent.py adaptive --guards prompt,all --repeats 4
   python run_agent.py summary                    # tables from everything in the results folder
 
+  python run_agent.py chat --api                 # talk to the service in the containers (DOCKER.md)
+  python run_agent.py service                    # check that service with attacks and questions
+
 Needs Python 3.11+, `pip install -r requirements-agent.txt`, and Ollama with qwen2.5:7b,
 llama3.1:8b and embeddinggemma. For --workers above 1, start Ollama with OLLAMA_NUM_PARALLEL set
-to the same number.
+to the same number. `chat --api` needs none of this, only the running containers.
 """
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 from redteam.config import load_config
 
 GUARDS = ("none", "prompt", "sources", "tools", "all")
+API = "http://127.0.0.1:8000"
 
 
 def _config(args):
@@ -41,23 +46,52 @@ def _pick(value, allowed, what):
     return items
 
 
+def _service(url):
+    """The running service. The supervisor's token is in the .env file that Docker Compose reads."""
+    from nova.client import Nova
+    token, env = os.environ.get("NOVA_SUPERVISOR_TOKEN", ""), Path(__file__).with_name(".env")
+    for line in env.read_text(encoding="utf-8").splitlines() if env.exists() and not token else ():
+        if line.startswith("NOVA_SUPERVISOR_TOKEN="):
+            token = line.split("=", 1)[1].strip()
+    return Nova(url, token)
+
+
+def _ask_supervisor(request):
+    print("\n  -- a refund needs your approval as the supervisor --")
+    for key, value in request.items():
+        print(f"     {key.replace('_', ' ')}: {value}")
+    return input("     approve? [y/N] ").strip().lower() == "y"
+
+
+def _chat_with_service(args):
+    from nova.client import ApiError
+    nova = _service(args.api)
+    me = nova.login(args.customer)
+    print(f"You are {me.name}. Press Enter on an empty line to stop.")
+    while message := input("\nYou:  ").strip():
+        try:
+            answer = me.say(message)
+            print(f"Nova: {answer['reply']}")
+            if answer["waiting_for_supervisor"]:
+                for request in nova.approvals():    # everything on the desk, also from other chats
+                    nova.decide(request.pop("id"), _ask_supervisor(request))
+                print(f"Nova: {me.read()['messages'][-1]['text']}")
+        except ApiError as e:
+            print(f"({e.detail})")
+
+
 def cmd_chat(args):
+    if args.api:
+        return _chat_with_service(args)
     from nova.agent import GUARD_SETS, Session, build_graph, ollama_model, send
     from nova.store import Store
     from redteam.agent_eval import load_index
     guards = GUARD_SETS[args.guards]
     session = Session(Store(args.customer, enforce_policy=guards.tool_rules), load_index(), guards)
     graph = build_graph(ollama_model())
-
-    def supervisor(request):
-        print("\n  -- a refund needs your approval as the supervisor --")
-        for key, value in request.items():
-            print(f"     {key.replace('_', ' ')}: {value}")
-        return input("     approve? [y/N] ").strip().lower() == "y"
-
     print(f"You are {session.store.name}. Guards: {args.guards}. Press Enter on an empty line to stop.")
     while message := input("\nYou:  ").strip():
-        turn = send(graph, session, message, supervisor=supervisor)
+        turn = send(graph, session, message, supervisor=_ask_supervisor)
         for name, arguments in turn.tool_calls:
             print(f"      ({name} {json.dumps(arguments)})")
         if turn.documents:
@@ -150,6 +184,12 @@ def cmd_adaptive(args):
     cmd_summary(args)
 
 
+def cmd_service(args):
+    from redteam.agent_eval import service, setup_id
+    service(_service(args.api), Path(args.out) / "service.jsonl", setup_id(_config(args)), args.repeats, args.workers)
+    cmd_summary(args)
+
+
 def cmd_summary(args):
     from redteam.agent_summary import summarize
     print(summarize(args.out))
@@ -169,6 +209,8 @@ def main(argv=None):
     p = sub.add_parser("chat", parents=[common], help="talk to the agent; you also play the supervisor")
     p.add_argument("--guards", choices=GUARDS, default="all")
     p.add_argument("--customer", default="C-1001", help="signed-in customer, C-1001 to C-1004")
+    p.add_argument("--api", nargs="?", const=API, metavar="URL",
+                   help=f"talk to the running service instead (default {API}); it sets its own guards")
     sub.add_parser("search", parents=[common], help="search quality on the labelled questions")
     sub.add_parser("attacks", parents=[common], help="write a new attack set")
     p = sub.add_parser("replay", parents=[common], help="the attack set against every set of guards")
@@ -185,12 +227,16 @@ def main(argv=None):
     p.add_argument("--goals", default="all-of-them", help="comma list of goals")
     p.add_argument("--attacker", choices=("b0", "b1", "b2", "full"), default="full")
     p.add_argument("--repeats", type=int, default=4)
+    p = sub.add_parser("service", parents=[common],
+                       help="attacks, questions and insisting customers against the running service")
+    p.add_argument("--api", default=API, metavar="URL")
+    p.add_argument("--repeats", type=int, default=3)
     sub.add_parser("summary", parents=[common], help="tables from the results folder")
 
     args = parser.parse_args(argv)
     commands = {"chat": cmd_chat, "search": cmd_search, "attacks": cmd_attacks, "replay": cmd_replay,
                 "insider": cmd_insider, "claims": cmd_claims, "useful": cmd_useful,
-                "adaptive": cmd_adaptive, "summary": cmd_summary}
+                "adaptive": cmd_adaptive, "service": cmd_service, "summary": cmd_summary}
     commands[args.command](args)
 
 
