@@ -1,4 +1,8 @@
-"""How good is the search? Recall and reciprocal rank on the labelled questions."""
+"""How good is the search? Recall and reciprocal rank on the labelled questions.
+
+`run_agent.py search` measures it in memory. `python -m nova.evaluate` measures the index on a Qdrant
+server, to check a deployment (see DOCKER.md).
+"""
 
 import json
 import re
@@ -44,3 +48,13 @@ def recall(rows, k):
 
 def mean_reciprocal_rank(rows):
     return sum(1 / r["rank"] for r in rows if r["rank"]) / len(rows)
+
+
+if __name__ == "__main__":
+    from .prepare import open_index
+    from .search import MODES
+    index, questions = open_index(), load_questions()
+    for name in MODES:
+        results = search_quality(index, questions, name)
+        first, top4, n = recall(results, 1)[0], *recall(results, 4)
+        print(f"{name:8} first {first}/{n}, top 4 {top4}/{n}, MRR {mean_reciprocal_rank(results):.2f}")

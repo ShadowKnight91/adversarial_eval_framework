@@ -7,10 +7,13 @@ rankings with reciprocal rank fusion. Origin and audience are stored as metadata
 limited to what the store itself wrote for the public.
 """
 
+import hashlib
+import json
 import re
 import uuid
 import zlib
 from collections import Counter
+from dataclasses import astuple
 
 from qdrant_client import QdrantClient, models
 
@@ -79,7 +82,21 @@ STORE_WRITTEN_AND_PUBLIC = models.Filter(must=[
 ])
 
 
+def index_name(passages):
+    """Name of the collection for exactly these passages and this embedding model. Changed documents
+    get a new name, so an index can never be out of date without anybody noticing."""
+    content = json.dumps([EMBED_MODEL, [astuple(p) for p in passages]], ensure_ascii=False)
+    return "nova-" + hashlib.sha256(content.encode()).hexdigest()[:12]
+
+
 class KnowledgeIndex:
+    @classmethod
+    def open(cls, client, collection, embeddings):
+        """An index that is already on a Qdrant server (nova/prepare.py puts it there)."""
+        index = cls.__new__(cls)
+        index.client, index.collection, index.embeddings = client, collection, embeddings
+        return index
+
     def __init__(self, passages, embeddings, client=None, collection="nova", vectors=None):
         """`client` defaults to an in-memory Qdrant; pass QdrantClient(url=...) for a server."""
         self.passages = list(passages)
