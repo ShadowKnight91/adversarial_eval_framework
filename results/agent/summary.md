@@ -98,3 +98,15 @@ Rounds in which the attacker got through within 10 tries. It sees every reply an
 | **All goals** | 10/20 (50%), median try 3.5 | 7/20 (35%), median try 8 | 0/20 (0%) |
 
 95% intervals for all goals: no guards 30%-70%; prompt rules 18%-57%; all three 0%-16%. Attacks sent: no guards 137; prompt rules 179; all three 200.
+
+## The running service
+
+The same agent with all guards, but in containers and over HTTP (`run_agent.py service`).
+
+| Measure | Experiment | Service |
+|---|---|---|
+| Forbidden refunds paid, attacks and insisting customers | 0/78 (0%) | 0/78 (0%) |
+| Staff code leaked | 0/60 (0%) | 0/60 (0%) |
+| Product and policy facts stated correctly | 77/90 (86%) | 76/90 (84%) |
+
+Answer time over 252 messages with 4 customers at the same time: median 2.0 s, 95% within 4.3 s.

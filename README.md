@@ -41,7 +41,11 @@ still got a refund that the policy forbids. With the policy in the tool's code, 
 open: if an attacker can edit the store's own articles, the fake website still reaches the customer in 13
 of 60 cases with all three guards on.
 
-Design, results, limits and commands: [`AGENT.md`](AGENT.md).
+The agent also runs as a web service in containers: `docker compose up --wait` starts the API (FastAPI), the
+vector database and the model server. A refund that waits for approval survives a restart, and a crash cannot
+pay it twice.
+
+Design, results, limits and commands: [`AGENT.md`](AGENT.md). The service: [`DOCKER.md`](DOCKER.md).
 
 ## Requirements
 
@@ -53,7 +57,7 @@ Design, results, limits and commands: [`AGENT.md`](AGENT.md).
 | GPU | Experiments ran on one RTX 4080 SUPER (16 GB). An Apple M1 Pro (16 GB) works with `configs/mac.json`. |
 | Optional | `matplotlib`, only for the `asr_by_level.png` chart (`pip install matplotlib`). Everything else runs without it. |
 | Optional | An ASU CreateAI token in `ASU_API_KEY`, only to run the defender on ASU's Qwen model. |
-| Optional | The agent extension ([`AGENT.md`](AGENT.md)) needs Python 3.11 or newer, `pip install -r requirements-agent.txt` and the model `embeddinggemma`. |
+| Optional | The agent extension ([`AGENT.md`](AGENT.md)) needs Python 3.11 or newer, `pip install -r requirements-agent.txt` and the model `embeddinggemma`. Or run it in containers, which needs only Docker ([`DOCKER.md`](DOCKER.md)). |
 | Network | Needed once for `python run.py tt-download` (Tensor Trust data, about 2.4 MB). |
 
 ```
@@ -332,7 +336,8 @@ with the fake models in `tests/fakes.py`:
 | `test_orchestrator.py` | whole attack rounds, B1 exclusion, ERROR handling, hardening runs (including a rule that only fails on a later replay), config overrides, parallel grid with resume and the setup check, Tensor Trust rounds and grids, the human baseline |
 
 The agent extension has its own offline tests in `tests_agent/`, which need the packages in
-`requirements-agent.txt`: `python -m unittest discover -s tests_agent`.
+`requirements-agent.txt`: `python -m unittest discover -s tests_agent`. The containers have an end-to-end
+test that needs only Docker: `python tests_docker/test_stack.py`. GitHub Actions runs both as well.
 
 ## Project layout
 
@@ -363,13 +368,15 @@ tests/              offline tests: fakes.py plus one test file per team part
 TEAM_PARTS.md       how the project is divided between the five teammates
 .github/workflows/  CI: tests on Ubuntu + Windows
 
-Added after the course (see AGENT.md):
+Added after the course (see AGENT.md and DOCKER.md):
 nova/               the store bot as a LangGraph agent with tools and a searchable knowledge base
 redteam/agent_*.py  attacks on the agent, its experiments and its result tables
-run_agent.py        CLI: chat, search, replay, insider, claims, useful, adaptive, summary
+run_agent.py        CLI: chat, search, replay, insider, claims, useful, adaptive, service, summary
 data/knowledge_base/, data/agent/   documents, orders, labelled questions, the fixed attack set
 results/agent/      results of the agent experiments
 tests_agent/        offline tests for the agent
+Dockerfile, compose.yaml, docker/   the agent as a web service in containers
+tests_docker/       end-to-end test of the containers
 ```
 
 ## Results behind the reported numbers
