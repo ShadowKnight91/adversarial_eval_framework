@@ -15,3 +15,7 @@ Thumbs.db
 
 # Tensor Trust benchmark files (downloaded with `python run.py tt-download`; not redistributed)
 data/tensor_trust/*.jsonl
+
+# Docker: local settings and the database of a service started without Docker
+.env
+nova.db*

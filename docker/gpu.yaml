@@ -1,0 +1,14 @@
+# Lets the models run on an NVIDIA GPU. Name both files in .env (see .env.example), or:
+#
+#   docker compose -f compose.yaml -f docker/gpu.yaml up --wait
+
+services:
+  ollama:
+    gpus: all
+    volumes:
+      # Programs that the driver compiles for this GPU. Without the volume, every new container
+      # compiles them again, and the first answers take almost a minute.
+      - gpu-cache:/root/.nv
+
+volumes:
+  gpu-cache:

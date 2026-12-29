@@ -1,0 +1,78 @@
+# Nova and everything it needs, with one command:
+#
+#   docker compose up --wait
+#
+# Settings go into a file named .env (see .env.example). More in DOCKER.md.
+
+name: nova
+
+services:
+  ollama:       # runs the language model and the embedding model
+    image: ollama/ollama:0.40.13
+    environment:
+      OLLAMA_NUM_PARALLEL: 4
+      OLLAMA_FLASH_ATTENTION: 1
+      OLLAMA_KV_CACHE_TYPE: q8_0
+    volumes:
+      - ollama-models:/root/.ollama/models
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+    restart: on-failure
+
+  qdrant:       # the vector database with the store's documents
+    image: qdrant/qdrant:v1.21.0-unprivileged
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - search-index:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+    restart: on-failure
+
+  prepare:      # runs once at every start: downloads missing models, fills the search index, asks a question
+    build: .
+    image: nova
+    command: ["python", "-m", "nova.prepare"]
+    environment: &addresses
+      OLLAMA_URL: http://ollama:11434
+      QDRANT_URL: http://qdrant:6333
+    healthcheck:
+      disable: true
+    depends_on:
+      ollama:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+
+  api:          # Nova: nova/api.py
+    build: .
+    image: nova
+    environment:
+      <<: *addresses
+      NOVA_GUARDS: ${NOVA_GUARDS:-all}
+      NOVA_SUPERVISOR_TOKEN: ${NOVA_SUPERVISOR_TOKEN:-}     # empty: nobody can approve refunds
+    ports:
+      # The only port that can be reached, and only from this computer. Qdrant and Ollama have no
+      # password, and whoever can write to Qdrant can change what the store says.
+      - "127.0.0.1:${NOVA_PORT:-8000}:8000"
+    volumes:
+      - state:/state            # conversations, waiting refunds and the refund log
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    restart: on-failure
+
+volumes:
+  ollama-models:
+  search-index:
+  state:

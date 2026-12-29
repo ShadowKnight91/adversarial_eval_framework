@@ -1,0 +1,12 @@
+# For the end-to-end test: a scripted model takes the place of Ollama, everything else is real.
+
+services:
+  ollama:
+    image: nova-test
+    build:
+      context: .
+      target: test
+    command: ["python", "tests_docker/scripted_ollama.py"]
+    volumes: !reset []
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags')"]

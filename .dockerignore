@@ -1,0 +1,12 @@
+# Nothing goes into the build unless it is listed here.
+*
+!nova
+!redteam
+!data/knowledge_base
+!data/agent
+!tests
+!tests_agent
+!tests_docker/scripted_ollama.py
+!run_agent.py
+!requirements-docker.txt
+**/__pycache__

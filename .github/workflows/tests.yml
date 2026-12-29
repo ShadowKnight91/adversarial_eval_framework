@@ -40,3 +40,14 @@ jobs:
       - run: pip install -r requirements-agent.txt
       - name: Agent tests (scripted model, in-memory Qdrant, no Ollama needed)
         run: python -m unittest discover -s tests_agent -v
+
+  # The containers (DOCKER.md): the agent tests inside the image, then the whole stack with a scripted model.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Agent tests inside the image
+        run: docker build --target test .
+      - name: End-to-end test of the containers
+        run: python3 tests_docker/test_stack.py -v
