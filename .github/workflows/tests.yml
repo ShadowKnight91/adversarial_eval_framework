@@ -30,6 +30,12 @@ jobs:
   # The tool-using agent is optional and needs packages, so it is tested separately.
   agent:
     runs-on: ubuntu-latest
+    services:
+      dynamodb:   # Amazon's own test version of the database that Nova uses on AWS
+        image: amazon/dynamodb-local:3.3.2
+        ports: ["8001:8000"]
+    env:
+      NOVA_TEST_DYNAMODB: http://127.0.0.1:8001
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,3 +57,17 @@ jobs:
         run: docker build --target test .
       - name: End-to-end test of the containers
         run: python3 tests_docker/test_stack.py -v
+      - name: Two copies of the AWS version share one database
+        run: python3 tests_docker/test_aws.py -v
+
+  # The setup on AWS (CLOUD.md), checked against an imitation of AWS. Needs no account.
+  cloud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      - run: terraform -chdir=infra init
+      - run: terraform fmt -check infra/
+      - run: terraform -chdir=infra test

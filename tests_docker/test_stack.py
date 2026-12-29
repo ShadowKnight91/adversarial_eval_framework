@@ -1,5 +1,5 @@
 """End-to-end test of the containers. The API, Qdrant and the saved state are real; only the model is
-scripted (scripted_ollama.py). Needs Docker and any Python 3, no packages:
+scripted (scripted_models.py). Needs Docker and any Python 3, no packages:
 
     python tests_docker/test_stack.py
 

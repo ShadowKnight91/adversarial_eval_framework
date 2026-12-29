@@ -27,7 +27,7 @@ from nova.client import SETTINGS_FILE, ApiError, Nova, setting  # noqa: E402
 
 TERRAFORM_SETTINGS = ROOT / "infra" / "nova.auto.tfvars.json"      # Terraform reads this file by itself
 PROFILE, REGION = "nova", "us-east-2"
-MODEL = "us.amazon.nova-lite-v1:0"
+MODEL = "openai.gpt-oss-20b"
 MESSAGES_PER_DAY = 300
 
 

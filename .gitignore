@@ -24,3 +24,6 @@ nova.db*
 infra/.terraform/
 infra/*.auto.tfvars.json
 infra/*.tfstate*
+
+# The embedding model for AWS (downloaded with `python nova/bge.py`)
+data/models/

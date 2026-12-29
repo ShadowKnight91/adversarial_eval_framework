@@ -6,5 +6,8 @@ qdrant-client==1.21.0
 fastapi==0.170.1
 uvicorn==0.58.0
 langgraph-checkpoint-sqlite==3.2.0
-langgraph-checkpoint-aws==1.3.2      # the same on AWS (nova/dynamo.py)
-langchain-aws==1.10.4
+# The same on AWS (nova/aws.py)
+langchain-aws[openai]==1.10.4
+langgraph-checkpoint-aws==1.3.2
+onnxruntime==1.32.0
+tokenizers==1.0.1

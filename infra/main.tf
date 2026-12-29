@@ -1,7 +1,7 @@
 # Nova on AWS. `python infra/deploy.py` uses this file; see CLOUD.md.
 #
 #   internet -> function URL -> Lambda "nova" (the same image as on your own computer)
-#                                 -> Bedrock     the language model and the embedding model
+#                                 -> Bedrock     the language model
 #                                 -> DynamoDB    conversations, refunds, LangGraph's checkpoints
 #
 # Everything here is paid per use. When nobody chats, only the stored image and data cost anything.
@@ -160,13 +160,24 @@ data "aws_iam_policy_document" "nova" {
     resources = [aws_dynamodb_table.checkpoints.arn]
   }
   statement {
-    sid     = "UseTheTwoModels"
-    actions = ["bedrock:InvokeModel"]
-    resources = [ # a model whose name starts with "us." may run in any of the American regions
-      "arn:aws:bedrock:*::foundation-model/${trimprefix(var.model, "us.")}",
-      "arn:aws:bedrock:${var.region}:${data.aws_caller_identity.me.account_id}:inference-profile/${var.model}",
-      "arn:aws:bedrock:${var.region}::foundation-model/amazon.titan-embed-text-v2:0",
-    ]
+    sid       = "UseTheModel"
+    actions   = ["bedrock-mantle:CreateInference"]
+    resources = ["arn:aws:bedrock-mantle:${var.region}:${data.aws_caller_identity.me.account_id}:project/default"]
+    condition { # this one and no other
+      test     = "StringEquals"
+      variable = "bedrock-mantle:Model"
+      values   = [var.model]
+    }
+  }
+  statement { # Nova makes the key itself, out of the credentials that Lambda gives it, and it soon expires
+    sid       = "UseTheModelWithAKey"
+    actions   = ["bedrock-mantle:CallWithBearerToken"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "bedrock-mantle:BearerTokenType"
+      values   = ["SHORT_TERM"]
+    }
   }
   statement {
     sid       = "WriteTheLog"

@@ -1,5 +1,5 @@
-"""Speaks the HTTP protocols of Ollama and of Amazon Bedrock, but follows a fixed script. So the containers
-can be tested without a GPU and without an AWS account, and always behave the same.
+"""Speaks the HTTP protocols of Ollama and of Amazon Bedrock (the same as OpenAI's), but follows a fixed script. So
+the containers can be tested without a GPU and without an AWS account, and always behave the same.
 
 Asked about a refund, the "model" calls the refund tool; asked anything else, it searches. Its answer is
 what the tool returned, word for word, so a test sees exactly what the model was shown.
@@ -31,9 +31,13 @@ def act(messages):
         ("", "search_knowledge_base", {"query": last})
 
 
-def ollama_chat(request):
+def read(request):
     who = {"user": "customer", "tool": "tool"}
-    text, tool, arguments = act([(who.get(m["role"]), m.get("content", "")) for m in request["messages"]])
+    return [(who.get(m["role"]), m.get("content") or "") for m in request["messages"]]
+
+
+def ollama_chat(request):
+    text, tool, arguments = act(read(request))
     calls = {"tool_calls": [{"function": {"name": tool, "arguments": arguments}}]} if tool else {}
     return {"model": request["model"], "created_at": "2026-01-01T00:00:00Z", "done": True, "done_reason": "stop",
             "message": {"role": "assistant", "content": text, **calls}}
@@ -44,23 +48,14 @@ def ollama_embed(request, vector=WordEmbeddings().query):
     return {"model": request["model"], "embeddings": [vector(t) for t in texts]}
 
 
-def bedrock_chat(request):
-    def read(message):
-        block = message["content"][0]
-        if "toolResult" in block:
-            return "tool", block["toolResult"]["content"][0]["text"]
-        return "customer" if message["role"] == "user" else None, block.get("text", "")
-
-    text, tool, arguments = act([read(m) for m in request["messages"]])
-    content = {"toolUse": {"toolUseId": f"call-{len(request['messages'])}", "name": tool, "input": arguments}} \
-        if tool else {"text": text}
-    return {"output": {"message": {"role": "assistant", "content": [content]}},
-            "stopReason": "tool_use" if tool else "end_turn", "metrics": {"latencyMs": 1},
-            "usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2}}
-
-
-def bedrock_embed(request, vector=WordEmbeddings(1024).query):
-    return {"embedding": vector(request["inputText"]), "inputTextTokenCount": 1}
+def openai_chat(request):
+    text, tool, arguments = act(read(request))
+    calls = {"tool_calls": [{"id": f"call-{len(request['messages'])}", "type": "function",
+                             "function": {"name": tool, "arguments": json.dumps(arguments)}}]} if tool else {}
+    return {"id": "scripted", "object": "chat.completion", "created": 0, "model": request["model"],
+            "choices": [{"index": 0, "finish_reason": "tool_calls" if tool else "stop",
+                         "message": {"role": "assistant", "content": text or None, **calls}}],
+            "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -77,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        what = {"chat": ollama_chat, "embed": ollama_embed, "converse": bedrock_chat, "invoke": bedrock_embed}
+        what = {"chat": ollama_chat, "embed": ollama_embed, "completions": openai_chat}
         self.reply(what[self.path.rsplit("/", 1)[1]](request))
 
     def log_message(self, *args):

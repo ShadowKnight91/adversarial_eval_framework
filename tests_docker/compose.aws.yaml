@@ -1,0 +1,65 @@
+# Nova as it runs on AWS, but on this computer: two copies of the service that share nothing except DynamoDB.
+# DynamoDB is Amazon's own test version, and the language model follows a script. Used by test_aws.py.
+
+name: nova-aws-test
+
+x-aws: &aws
+  AWS_DEFAULT_REGION: us-east-2
+  AWS_ACCESS_KEY_ID: test
+  AWS_SECRET_ACCESS_KEY: test
+  AWS_ENDPOINT_URL_DYNAMODB: http://dynamodb:8000
+
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.2
+
+  models:
+    image: nova
+    command: ["python", "tests_docker/scripted_models.py"]
+    volumes: &tests
+      - ../tests_docker:/app/tests_docker:ro
+      - ../tests_agent:/app/tests_agent:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags')"]
+      interval: 1s
+
+  tables:       # what Terraform does on AWS
+    image: nova
+    command: ["python", "-c", "import sys; sys.path.append('tests_agent'); import storages, boto3;
+      storages.create_tables(boto3.client('dynamodb'), 'nova')"]
+    environment:
+      <<: *aws
+      NOVA_TEST_DYNAMODB: http://dynamodb:8000
+    volumes: *tests
+    healthcheck:
+      disable: true
+    depends_on: [dynamodb]
+
+  one: &copy    # like a Lambda function: the same command, no rights, no disk
+    build: ..
+    image: nova
+    command: ["python", "-m", "nova.aws"]
+    environment:
+      <<: *aws
+      NOVA_MODEL: openai.gpt-oss-20b
+      NOVA_MODEL_URL: http://models:11434/v1
+      NOVA_TABLE: nova-nova
+      NOVA_CHECKPOINT_TABLE: nova-checkpoints
+      NOVA_TURN_SECONDS: 6
+      NOVA_MESSAGES_PER_DAY: 100
+      NOVA_ACCESS_SHA256: ${NOVA_ACCESS_SHA256}
+      NOVA_SUPERVISOR_SHA256: ${NOVA_SUPERVISOR_SHA256}
+    ports: ["127.0.0.1:8097:8000"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      models:
+        condition: service_healthy
+      tables:
+        condition: service_completed_successfully
+
+  two:
+    <<: *copy
+    ports: !override ["127.0.0.1:8098:8000"]

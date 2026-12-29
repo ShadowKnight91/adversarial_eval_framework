@@ -26,7 +26,7 @@ variables {
   profile           = "nova"
   region            = "us-east-2"
   image             = "123456789012.dkr.ecr.us-east-2.amazonaws.com/nova@sha256:0"
-  model             = "us.amazon.nova-lite-v1:0"
+  model             = "openai.gpt-oss-20b"
   access_sha256     = "a"
   supervisor_sha256 = "b"
   messages_per_day  = 300
@@ -62,7 +62,8 @@ run "rights" {
   assert {
     condition = toset(flatten(data.aws_iam_policy_document.nova.statement[*].actions)) == toset([
       "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query", "dynamodb:UpdateItem",
-      "bedrock:InvokeModel", "logs:CreateLogStream", "logs:PutLogEvents",
+      "bedrock-mantle:CreateInference", "bedrock-mantle:CallWithBearerToken",
+      "logs:CreateLogStream", "logs:PutLogEvents",
     ])
     error_message = "Nova got a right that it did not have before. Does it need it?"
   }
@@ -71,11 +72,17 @@ run "rights" {
     condition = toset(flatten(data.aws_iam_policy_document.nova.statement[*].resources)) == toset([
       "arn:aws:dynamodb:us-east-2:123456789012:table/one-of-two",
       "arn:aws:dynamodb:us-east-2:123456789012:table/one-of-two/index/unfinished",
-      "arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0",
-      "arn:aws:bedrock:us-east-2:123456789012:inference-profile/us.amazon.nova-lite-v1:0",
-      "arn:aws:bedrock:us-east-2::foundation-model/amazon.titan-embed-text-v2:0",
+      "arn:aws:bedrock-mantle:us-east-2:123456789012:project/default",
+      "*", # only for the key itself; what can be done with it is limited by the line above
       "arn:aws:logs:us-east-2:123456789012:log-group:/aws/lambda/nova:*",
     ])
-    error_message = "Every right is limited to Nova's own tables, its two models and its log."
+    error_message = "Every right is limited to Nova's own tables, its model and its log."
+  }
+
+  assert {
+    condition = toset([for c in flatten(data.aws_iam_policy_document.nova.statement[*].condition) : "${c.variable} ${one(c.values)}"]) == toset([
+      "bedrock-mantle:Model openai.gpt-oss-20b", "bedrock-mantle:BearerTokenType SHORT_TERM",
+    ])
+    error_message = "Nova may use one model, with keys that expire soon."
   }
 }
