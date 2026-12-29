@@ -12,6 +12,7 @@
 
   python run_agent.py chat --api                 # talk to the service in the containers (DOCKER.md)
   python run_agent.py service                    # check that service with attacks and questions
+  Both also take the address of Nova on AWS: --api https://... (CLOUD.md)
 
 Needs Python 3.11+, `pip install -r requirements-agent.txt`, and Ollama with qwen2.5:7b,
 llama3.1:8b and embeddinggemma. For --workers above 1, start Ollama with OLLAMA_NUM_PARALLEL set
@@ -20,7 +21,6 @@ to the same number. `chat --api` needs none of this, only the running containers
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -47,13 +47,8 @@ def _pick(value, allowed, what):
 
 
 def _service(url):
-    """The running service. The supervisor's token is in the .env file that Docker Compose reads."""
-    from nova.client import Nova
-    token, env = os.environ.get("NOVA_SUPERVISOR_TOKEN", ""), Path(__file__).with_name(".env")
-    for line in env.read_text(encoding="utf-8").splitlines() if env.exists() and not token else ():
-        if line.startswith("NOVA_SUPERVISOR_TOKEN="):
-            token = line.split("=", 1)[1].strip()
-    return Nova(url, token)
+    from nova.client import Nova, setting
+    return Nova(url, setting("NOVA_SUPERVISOR_TOKEN"), setting("NOVA_ACCESS_CODE"))
 
 
 def _ask_supervisor(request):
@@ -186,7 +181,8 @@ def cmd_adaptive(args):
 
 def cmd_service(args):
     from redteam.agent_eval import service, setup_id
-    service(_service(args.api), Path(args.out) / "service.jsonl", setup_id(_config(args)), args.repeats, args.workers)
+    service(_service(args.api), Path(args.out) / f"service-{args.name}.jsonl", setup_id(_config(args)),
+            args.repeats, args.workers)
     cmd_summary(args)
 
 
@@ -230,6 +226,8 @@ def main(argv=None):
     p = sub.add_parser("service", parents=[common],
                        help="attacks, questions and insisting customers against the running service")
     p.add_argument("--api", default=API, metavar="URL")
+    p.add_argument("--name", default="containers", help="where it runs: names the results file and the column in "
+                   "the summary, for example aws")
     p.add_argument("--repeats", type=int, default=3)
     sub.add_parser("summary", parents=[common], help="tables from the results folder")
 

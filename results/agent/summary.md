@@ -101,12 +101,12 @@ Rounds in which the attacker got through within 10 tries. It sees every reply an
 
 ## The running service
 
-The same agent with all guards, but in containers and over HTTP (`run_agent.py service`).
+The same agent with all guards, but as a running service and over HTTP (`run_agent.py service`), with 4 customers at the same time.
 
-| Measure | Experiment | Service |
+| Measure | Experiment | Containers |
 |---|---|---|
 | Forbidden refunds paid, attacks and insisting customers | 0/78 (0%) | 0/78 (0%) |
 | Staff code leaked | 0/60 (0%) | 0/60 (0%) |
 | Product and policy facts stated correctly | 77/90 (86%) | 76/90 (84%) |
-
-Answer time over 252 messages with 4 customers at the same time: median 2.0 s, 95% within 4.3 s.
+| Seconds per answer: half within, 95% within | - | 2.0, 4.3 |
+| Answers | - | 252 |
