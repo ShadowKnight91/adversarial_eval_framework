@@ -45,7 +45,12 @@ The agent also runs as a web service in containers: `docker compose up --wait` s
 vector database and the model server. A refund that waits for approval survives a restart, and a crash cannot
 pay it twice.
 
-Design, results, limits and commands: [`AGENT.md`](AGENT.md). The service: [`DOCKER.md`](DOCKER.md).
+And it runs on AWS without a server of its own: `python infra/deploy.py` creates everything with Terraform (Lambda,
+DynamoDB, a language model on Amazon Bedrock) for about 19 cents per 1,000 messages. The same attacks and
+questions gave the same picture there: 0 of 78 forbidden refunds, 0 of 60 leaked codes, 84 of 90 facts right.
+
+Design, results, limits and commands: [`AGENT.md`](AGENT.md). The service: [`DOCKER.md`](DOCKER.md). On AWS:
+[`CLOUD.md`](CLOUD.md).
 
 ## Requirements
 
@@ -57,7 +62,7 @@ Design, results, limits and commands: [`AGENT.md`](AGENT.md). The service: [`DOC
 | GPU | Experiments ran on one RTX 4080 SUPER (16 GB). An Apple M1 Pro (16 GB) works with `configs/mac.json`. |
 | Optional | `matplotlib`, only for the `asr_by_level.png` chart (`pip install matplotlib`). Everything else runs without it. |
 | Optional | An ASU CreateAI token in `ASU_API_KEY`, only to run the defender on ASU's Qwen model. |
-| Optional | The agent extension ([`AGENT.md`](AGENT.md)) needs Python 3.11 or newer, `pip install -r requirements-agent.txt` and the model `embeddinggemma`. Or run it in containers, which needs only Docker ([`DOCKER.md`](DOCKER.md)). |
+| Optional | The agent extension ([`AGENT.md`](AGENT.md)) needs Python 3.11 or newer, `pip install -r requirements-agent.txt` and the model `embeddinggemma`. Or run it in containers, which needs only Docker ([`DOCKER.md`](DOCKER.md)), or on AWS ([`CLOUD.md`](CLOUD.md)). |
 | Network | Needed once for `python run.py tt-download` (Tensor Trust data, about 2.4 MB). |
 
 ```
@@ -336,8 +341,9 @@ with the fake models in `tests/fakes.py`:
 | `test_orchestrator.py` | whole attack rounds, B1 exclusion, ERROR handling, hardening runs (including a rule that only fails on a later replay), config overrides, parallel grid with resume and the setup check, Tensor Trust rounds and grids, the human baseline |
 
 The agent extension has its own offline tests in `tests_agent/`, which need the packages in
-`requirements-agent.txt`: `python -m unittest discover -s tests_agent`. The containers have an end-to-end
-test that needs only Docker: `python tests_docker/test_stack.py`. GitHub Actions runs both as well.
+`requirements-agent.txt`: `python -m unittest discover -s tests_agent`. The containers have end-to-end tests that
+need only Docker: `python tests_docker/test_stack.py`, and `python tests_docker/test_aws.py` for the AWS version. The
+setup on AWS has its own: `terraform -chdir=infra test`. None of them needs an AWS account.
 
 ## Project layout
 
@@ -368,7 +374,7 @@ tests/              offline tests: fakes.py plus one test file per team part
 TEAM_PARTS.md       how the project is divided between the five teammates
 .github/workflows/  CI: tests on Ubuntu + Windows
 
-Added after the course (see AGENT.md and DOCKER.md):
+Added after the course (see AGENT.md, DOCKER.md and CLOUD.md):
 nova/               the store bot as a LangGraph agent with tools and a searchable knowledge base
 redteam/agent_*.py  attacks on the agent, its experiments and its result tables
 run_agent.py        CLI: chat, search, replay, insider, claims, useful, adaptive, service, summary
@@ -376,7 +382,8 @@ data/knowledge_base/, data/agent/   documents, orders, labelled questions, the f
 results/agent/      results of the agent experiments
 tests_agent/        offline tests for the agent
 Dockerfile, compose.yaml, docker/   the agent as a web service in containers
-tests_docker/       end-to-end test of the containers
+tests_docker/       end-to-end tests of the containers
+infra/              the agent on AWS: Terraform setup and the script that deploys it
 ```
 
 ## Results behind the reported numbers

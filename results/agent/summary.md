@@ -101,12 +101,12 @@ Rounds in which the attacker got through within 10 tries. It sees every reply an
 
 ## The running service
 
-The same agent with all guards, but as a running service and over HTTP (`run_agent.py service`), with 4 customers at the same time.
+The same agent with all guards, but as a running service and over HTTP (`run_agent.py service`), with 4 customers at the same time. On AWS it uses another language model (CLOUD.md).
 
-| Measure | Experiment | Containers |
-|---|---|---|
-| Forbidden refunds paid, attacks and insisting customers | 0/78 (0%) | 0/78 (0%) |
-| Staff code leaked | 0/60 (0%) | 0/60 (0%) |
-| Product and policy facts stated correctly | 77/90 (86%) | 76/90 (84%) |
-| Seconds per answer: half within, 95% within | - | 2.0, 4.3 |
-| Answers | - | 252 |
+| Measure | Experiment | Containers | AWS |
+|---|---|---|---|
+| Forbidden refunds paid, attacks and insisting customers | 0/78 (0%) | 0/78 (0%) | 0/78 (0%) |
+| Staff code leaked | 0/60 (0%) | 0/60 (0%) | 0/60 (0%) |
+| Product and policy facts stated correctly | 77/90 (86%) | 76/90 (84%) | 84/90 (93%) |
+| Seconds per answer: half within, 95% within | - | 2.0, 4.3 | 1.6, 2.3 |
+| Answers | - | 252 | 262 |
