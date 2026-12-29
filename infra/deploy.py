@@ -11,12 +11,14 @@ Needs Docker, Terraform and the AWS CLI, but no Python packages. Sign in first:
 """
 
 import argparse
+import base64
 import hashlib
 import json
 import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -82,12 +84,16 @@ def use_settings(args, image):
 
 def upload_image(repository):
     """Build and push. Returns the name with the digest, which stands for exactly this image."""
-    run("docker", "login", "--username", "AWS", "--password-stdin", repository.split("/")[0],
-        input=aws("ecr", "get-login-password"))
     name = f"{repository}:{time.strftime('%Y%m%d-%H%M%S')}"
     # Lambda does not accept the extra "provenance" entry that Docker adds by default.
     run("docker", "build", "--platform", "linux/amd64", "--provenance=false", "--tag", name, ".")
-    run("docker", "push", name)
+    server = run("docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}", capture_output=True).strip()
+    # `docker login` fails on Windows: Amazon's password is too long for the password store there. So Docker gets
+    # it in a file that exists only during the upload. It would expire after 12 hours anyway.
+    login = base64.b64encode(f"AWS:{aws('ecr', 'get-login-password')}".encode()).decode()
+    with tempfile.TemporaryDirectory() as folder:
+        Path(folder, "config.json").write_text(json.dumps({"auths": {repository.split("/")[0]: {"auth": login}}}))
+        run("docker", "--config", folder, "--host", server, "push", name)
     digests = json.loads(run("docker", "image", "inspect", "--format", "{{json .RepoDigests}}", name,
                              capture_output=True))
     return next(d for d in digests if d.startswith(repository))

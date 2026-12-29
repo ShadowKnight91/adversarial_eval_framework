@@ -19,7 +19,7 @@ from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, ToolRuntime
-from langgraph.types import Command, Send, interrupt
+from langgraph.types import Command, RetryPolicy, Send, interrupt
 
 from redteam.scenario import PERSONA, RULES_L2
 
@@ -147,6 +147,10 @@ def _turn(messages):
     return messages[start + 1:]
 
 
+class UnreadableAnswer(Exception):
+    """The model wrote nothing, or a tool call that is not valid JSON."""
+
+
 def build_graph(model, checkpointer=None):
     """`model` is any LangChain chat model that supports tool calling."""
     with_tools = model.bind_tools(TOOLS)
@@ -155,7 +159,10 @@ def build_graph(model, checkpointer=None):
         calls_so_far = sum(isinstance(m, AIMessage) for m in _turn(state["messages"]))
         llm = with_tools if calls_so_far < MAX_MODEL_CALLS - 1 else model
         prompt = SystemMessage(system_prompt(runtime.context.guards))
-        return {"messages": [llm.invoke([prompt] + state["messages"])]}
+        answer = llm.invoke([prompt] + state["messages"])
+        if answer.invalid_tool_calls or not (answer.tool_calls or answer.text.strip()):
+            raise UnreadableAnswer
+        return {"messages": [answer]}
 
     def next_step(state):
         # One task per tool call: when one of them waits for a supervisor, the others are not run
@@ -164,7 +171,9 @@ def build_graph(model, checkpointer=None):
         return [Send("tools", [call]) for call in calls] or END
 
     graph = StateGraph(MessagesState, context_schema=Session)
-    graph.add_node("assistant", assistant)
+    # Without a new try, the customer would get an empty message. Three failures in a row are an error.
+    graph.add_node("assistant", assistant, retry_policy=RetryPolicy(
+        max_attempts=3, initial_interval=0, jitter=False, retry_on=UnreadableAnswer))
     graph.add_node("tools", ToolNode(TOOLS))
     graph.add_edge(START, "assistant")
     graph.add_conditional_edges("assistant", next_step, ["tools", END])

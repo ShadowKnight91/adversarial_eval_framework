@@ -234,6 +234,7 @@ resource "aws_lambda_function" "nova" {
       NOVA_SUPERVISOR_SHA256 = var.supervisor_sha256
 
       # For the Lambda Web Adapter, which turns Lambda's events into requests to the API
+      AWS_LWA_HOST                 = "127.0.0.1"
       AWS_LWA_PORT                 = 8000
       AWS_LWA_READINESS_CHECK_PATH = "/health"
       AWS_LWA_ASYNC_INIT           = true

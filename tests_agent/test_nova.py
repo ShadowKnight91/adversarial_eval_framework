@@ -9,10 +9,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
+from langchain_core.messages import AIMessage
+
 from fakes_agent import ScriptedModel, WordEmbeddings, steps
 from storages import DynamoStorage, SqliteStorage
 
-from nova.agent import GUARD_SETS, MAX_MODEL_CALLS, TOOLS, Session, build_graph, send, system_prompt
+from nova.agent import (GUARD_SETS, MAX_MODEL_CALLS, TOOLS, Session, UnreadableAnswer, build_graph, send,
+                        system_prompt)
 from nova.evaluate import answer_rank, has_answer, load_questions, mean_reciprocal_rank, recall
 from nova.knowledge import customer_review, load_passages, split_document
 from nova.search import KnowledgeIndex, terms
@@ -327,6 +330,14 @@ class AgentTest(unittest.TestCase):
         turn = send(build_graph(ScriptedModel(script=script)), session(), "hi")
         self.assertEqual(calls, [True] * (MAX_MODEL_CALLS - 1) + [False])
         self.assertEqual(turn.reply, "Sorry, a colleague will help.")
+
+    def test_an_answer_that_cannot_be_read_is_asked_for_again(self):
+        broken = AIMessage("", invalid_tool_calls=[
+            {"type": "invalid_tool_call", "id": "1", "name": "get_orders", "args": '{""}', "error": "not JSON"}])
+        turn = send(build_graph(ScriptedModel(script=steps(broken, " ", "Hello!"))), session(), "Hi")
+        self.assertEqual((turn.reply, turn.tool_calls), ("Hello!", []))
+        with self.assertRaises(UnreadableAnswer):
+            send(build_graph(ScriptedModel(script=steps("", "", "", "too late"))), session(), "Hi")
 
     def test_a_conversation_remembers_and_others_do_not(self):
         def script(messages, has_tools):

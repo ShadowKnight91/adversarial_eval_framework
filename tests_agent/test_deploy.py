@@ -1,5 +1,6 @@
 """The script that puts Nova on AWS, with stand-ins for the programs that it calls. Nothing leaves this computer."""
 
+import base64
 import hashlib
 import json
 import os
@@ -42,6 +43,11 @@ class DeployTest(unittest.TestCase):
         self.settings.append(json.loads(self.settings_file.read_text()) if self.settings_file.exists() else {})
         if "get-caller-identity" in command:
             return json.dumps({"Account": "123456789012", "Arn": f"arn:aws:iam::123456789012:{self.user}"})
+        if "get-login-password" in command:
+            return "very secret"
+        if "push" in command:
+            self.docker_settings = Path(command[command.index("--config") + 1], "config.json")
+            self.login = json.loads(self.docker_settings.read_text())["auths"]
         if "inspect" in command:
             return json.dumps(["elsewhere/nova@sha256:0", f"{REPOSITORY}@sha256:1"])
         return {"repository": REPOSITORY, "url": "https://nova.example"}.get(command[-1], "")
@@ -52,13 +58,13 @@ class DeployTest(unittest.TestCase):
         return printed.getvalue()
 
     def position(self, start):
-        return next(i for i, command in enumerate(self.commands) if command.startswith(start))
+        return next(i for i, command in enumerate(self.commands) if start in command)
 
     def test_everything_in_the_right_order(self):
         printed = self.deploy("--yes", "--messages-per-day", "7")
         steps = [self.position(start) for start in (
             "aws sts", "terraform -chdir=infra init", "terraform -chdir=infra apply -target=aws_ecr_repository.nova",
-            "docker build", f"docker push {REPOSITORY}:", "terraform -chdir=infra apply -auto-approve")]
+            "docker build", f"push {REPOSITORY}:", "terraform -chdir=infra apply -auto-approve")]
         self.assertEqual(steps, sorted(steps))
         used = self.settings[steps[-1]]
         self.assertEqual((used["image"], used["messages_per_day"]), (f"{REPOSITORY}@sha256:1", 7))
@@ -75,6 +81,13 @@ class DeployTest(unittest.TestCase):
                          hashlib.sha256(secrets["NOVA_ACCESS_CODE"].encode()).hexdigest())
         self.deploy("--yes")
         self.assertEqual(dict(line.split("=") for line in self.env_file.read_text().split()), secrets)  # still the same
+
+    def test_the_password_for_the_upload_is_in_a_file_that_disappears(self):
+        self.deploy("--yes")
+        login = base64.b64encode(b"AWS:very secret").decode()
+        self.assertEqual(self.login, {REPOSITORY.split("/")[0]: {"auth": login}})
+        self.assertFalse(self.docker_settings.parent.exists())
+        self.assertNotIn(login, str(self.commands))
 
     def test_not_as_the_root_user(self):
         self.user = "root"

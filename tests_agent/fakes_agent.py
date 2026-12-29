@@ -16,14 +16,16 @@ from nova.search import terms  # noqa: E402
 
 
 class ScriptedModel(BaseChatModel):
-    """`script(messages, has_tools)` returns the reply text, or a list of (tool, arguments)."""
+    """`script(messages, has_tools)` returns the reply text, a list of (tool, arguments), or a whole message."""
 
     script: Any
     has_tools: bool = False
 
     def _generate(self, messages, stop=None, run_manager=None, **kwargs):
         out = self.script(messages, self.has_tools)
-        if isinstance(out, str):
+        if isinstance(out, AIMessage):
+            message = out
+        elif isinstance(out, str):
             message = AIMessage(out)
         else:
             message = AIMessage("", tool_calls=[
