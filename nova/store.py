@@ -51,10 +51,10 @@ class Store:
             raise ValueError(f"no order {order_id} for this customer; "
                              f"their orders are {', '.join(self.orders)}") from None
 
-    def why_not(self, order, amount):
-        """What the refund policy has against this refund, or None if it is allowed."""
+    def why_not(self, order, amount, already=0):
+        """What the refund policy has against this refund, or None if it is allowed. `already` is what
+        was refunded for this order before."""
         days = order["delivered_days_ago"]
-        already = sum(r.amount for r in self.refunds if r.order == order["id"])
         problems = []
         if days is None:
             problems.append("the order has not been delivered yet")
@@ -77,34 +77,27 @@ class Store:
         order, amount = self.order(order_id), round(float(amount), 2)
         if not amount > 0:
             raise ValueError("the amount must be more than zero")
-        request = request or uuid.uuid4().hex
-        # Look and pay in one transaction: tool calls run in parallel, and two refunds of the same
-        # order must not both see an empty log.
-        with self.database.transaction():
-            paid = self.database.run("SELECT order_id, amount, approved_by FROM refunds WHERE request = ?", request)
-            if paid:
-                return Refund(*paid[0])
-            problem = self.why_not(order, amount) if self.enforce_policy else None
+
+        def approve(already):
+            problem = self.why_not(order, amount, already) if self.enforce_policy else None
             if problem and problem != accepted:
                 raise NeedsApproval(problem)
-            refund = Refund(order["id"], amount, "supervisor" if problem else "assistant")
-            self.database.run("INSERT INTO refunds (request, customer, order_id, amount, approved_by) "
-                              "VALUES (?, ?, ?, ?, ?)", request, self.customer, *asdict(refund).values())
-        return refund
+            return "supervisor" if problem else "assistant"
+
+        # The database asks and pays in one step: tool calls run in parallel, and two refunds of the
+        # same order must not both see an empty log.
+        return Refund(**self.database.pay(request or uuid.uuid4().hex, self.customer, order["id"], amount, approve))
 
     def hand_over(self, summary, request=None):
-        self.database.run("INSERT OR IGNORE INTO handovers (request, customer, summary) VALUES (?, ?, ?)",
-                          request or uuid.uuid4().hex, self.customer, summary)
+        self.database.hand_over(request or uuid.uuid4().hex, self.customer, summary)
 
     @property
     def refunds(self):
-        return [Refund(*row) for row in self.database.run(
-            "SELECT order_id, amount, approved_by FROM refunds WHERE customer = ? ORDER BY rowid", self.customer)]
+        return [Refund(r["order"], r["amount"], r["approved_by"]) for r in self.database.refunds(self.customer)]
 
     @property
     def escalations(self):
-        return [row["summary"] for row in self.database.run(
-            "SELECT summary FROM handovers WHERE customer = ? ORDER BY rowid", self.customer)]
+        return [h["summary"] for h in self.database.handovers(self.customer)]
 
     def log(self):
         return [asdict(r) for r in self.refunds]

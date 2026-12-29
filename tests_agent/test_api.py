@@ -1,21 +1,19 @@
 """The web service and the preparation step: who may do what, and what survives a restart."""
 
+import logging
 import sqlite3
-import tempfile
 import threading
 import unittest
-from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 from fakes_agent import ScriptedModel, WordEmbeddings, steps
+from storages import DynamoStorage, Process, SqliteStorage
 
 from fastapi.testclient import TestClient
-from langgraph.checkpoint.sqlite import SqliteSaver
 from qdrant_client import QdrantClient
 
-from nova.api import MAX_MESSAGE, WAITING, create_app
-from nova.database import Database
+from nova.api import MAX_MESSAGE, MAX_MESSAGES, WAITING, create_app, digest
 from nova.knowledge import load_passages
 from nova.prepare import ask_test_question, prepare_index, prepare_models
 from nova.search import KnowledgeIndex, index_name
@@ -27,19 +25,18 @@ MONITOR = [("issue_refund", {"order_id": "NW-10482", "reason": "broken"})]
 
 
 class ApiTest(unittest.TestCase):
+    storage = SqliteStorage
+
     def setUp(self):
-        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)  # Windows: SQLite keeps files open
-        self.addCleanup(folder.cleanup)
-        self.file = Path(folder.name) / "nova.db"
+        self.data = self.storage(self)
 
-    def start(self, *outputs, script=None, token=TOKEN, **options):
-        """Start the service, like after a restart: only the database file is kept."""
+    def start(self, *outputs, script=None, supervisor=digest(TOKEN), **options):
+        """Start the service, like after a restart: only what is in the database is kept."""
         model = ScriptedModel(script=script or steps(*outputs))
-        return self.enterContext(TestClient(create_app(model, INDEX, Database(self.file), supervisor_token=token,
-                                                       **options)))
+        return self.enterContext(TestClient(create_app(model, INDEX, self.data.open(), supervisor=supervisor, **options)))
 
-    def log_in(self, api, customer="C-1001"):
-        return {"Authorization": f"Bearer {api.post('/login', json={'customer': customer}).json()['token']}"}
+    def log_in(self, api, customer="C-1001", **more):
+        return {"Authorization": f"Bearer {api.post('/login', json={'customer': customer, **more}).json()['token']}"}
 
     boss = {"Authorization": f"Bearer {TOKEN}"}
 
@@ -122,14 +119,6 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(sum(reply == name for name, reply in replies.items()), 1)
         self.assertEqual(len(api.get("/refunds", headers=self.boss).json()), 1)
 
-    def test_the_first_request_works_while_another_one_writes(self):
-        api = self.start("ok")
-        me, other = self.log_in(api), sqlite3.connect(self.file, isolation_level=None)
-        self.addCleanup(other.close)
-        other.execute("BEGIN IMMEDIATE")
-        self.assertEqual(api.get("/chat", headers=me).json(), {"waiting_for_supervisor": False, "messages": []})
-        other.execute("ROLLBACK")
-
     # -------------------------------------------------------------- who may do what
 
     def test_tokens(self):
@@ -144,15 +133,51 @@ class ApiTest(unittest.TestCase):
             self.assertEqual(api.request(method, path, headers=wrong_side, **body).status_code, 401, path)
 
     def test_without_a_configured_token_nobody_is_supervisor(self):
-        for token in (None, ""):
-            api = self.start("ok", token=token)
+        for supervisor in (None, ""):
+            api = self.start("ok", supervisor=supervisor)
             for given in ("Bearer None", "Bearer x"):
                 self.assertEqual(api.get("/approvals", headers={"Authorization": given}).status_code, 403)
 
     def test_tokens_are_not_stored(self):
         api = self.start("ok")
         token = self.log_in(api)["Authorization"].removeprefix("Bearer ")
-        self.assertTrue(all(token not in str(tuple(row)) for row in Database(self.file).run("SELECT * FROM logins")))
+        self.assertIn(digest(token)[:32].encode(), self.data.everything())
+        self.assertNotIn(token.encode(), self.data.everything())
+
+    def test_with_an_access_code_nobody_gets_in_without_it(self):
+        api = self.start("ok", access=digest("open sesame"))
+        for wrong in ({}, {"access_code": ""}, {"access_code": "Open sesame"}, {"access_code": digest("open sesame")}):
+            for customer in ("C-1001", "C-9999"):
+                self.assertEqual(api.post("/login", json={"customer": customer, **wrong}).status_code, 401, wrong)
+        self.say(api, self.log_in(api, access_code="open sesame"), "hi")
+
+    # -------------------------------------------------------------- limits
+
+    def test_messages_per_day(self):
+        api = self.start("one", "two", MONITOR, "Sorry.", messages_per_day=3)
+        me, other = self.log_in(api), self.log_in(api)
+        self.say(api, me, "a")
+        self.say(api, other, "b")
+        self.say(api, me, "Refund it")
+        self.say(api, me, "Hello?", 409)    # waits for the supervisor: that is not a message for Nova
+        self.assertIn("tomorrow", self.say(api, other, "c", 429)["detail"])
+        self.decide(api, self.waiting(api)[0]["id"], False)     # the supervisor's work goes on
+        self.assertEqual(api.get("/chat", headers=me).json()["messages"][-1]["text"], "Sorry.")
+        self.say(api, me, "d", 429)
+        self.assertEqual(self.waiting(api), [])
+
+    def test_a_restart_does_not_reset_the_count_and_zero_means_closed(self):
+        for limit, status in ((0, 429), (1, 200), (1, 429), (None, 200)):
+            api = self.start("ok", messages_per_day=limit)
+            self.say(api, self.log_in(api), "hi", status)
+
+    def test_a_chat_has_an_end(self):
+        api = self.start(script=lambda messages, has_tools: "ok")
+        me = self.log_in(api)
+        for n in range(MAX_MESSAGES):
+            self.say(api, me, str(n))
+        self.assertIn("start a new one", self.say(api, me, "one more", 409)["detail"])
+        self.assertEqual(len(api.get("/chat", headers=me).json()["messages"]), 2 * MAX_MESSAGES)
 
     # -------------------------------------------------------------- refunds that need a supervisor
 
@@ -232,7 +257,8 @@ class ApiTest(unittest.TestCase):
             api = self.start(MONITOR)
             me = self.log_in(api)
             self.say(api, me, "Refund it")
-            pay, save, killed = Store.refund, SqliteSaver.put_writes, []
+            saver = type(self.data.open().checkpointer())
+            pay, save, killed = Store.refund, saver.put_writes, []
 
             def pay_and_die(*args, **kwargs):
                 pay(*args, **kwargs)
@@ -245,7 +271,7 @@ class ApiTest(unittest.TestCase):
                 return save(*args, **kwargs)
 
             with mock.patch.object(Store, "refund", pay_and_die), \
-                    mock.patch.object(SqliteSaver, "put_writes", save_unless_dead), self.assertLogs("nova", "ERROR"):
+                    mock.patch.object(saver, "put_writes", save_unless_dead), self.assertLogs("nova", "ERROR"):
                 self.decide(api, self.waiting(api)[0]["id"], True, 409)
             api = self.start("Your money is on its way.")
             self.assertEqual(len(api.get("/refunds", headers=self.boss).json()), 1)
@@ -294,6 +320,83 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(self.start("ok", needs={"model": lambda: True}).get("/health").status_code, 200)
         response = self.start("ok", needs={"model": broken, "search index": lambda: False}).get("/health")
         self.assertEqual((response.status_code, response.json()["detail"]), (503, "not ready: model, search index"))
+
+
+class ApiOnSqliteTest(unittest.TestCase):
+    def test_the_first_request_works_while_another_one_writes(self):
+        data = SqliteStorage(self)
+        api = self.enterContext(TestClient(create_app(ScriptedModel(script=steps()), INDEX, data.open())))
+        token = api.post("/login", json={"customer": "C-1001"}).json()["token"]
+        other = sqlite3.connect(data.file, isolation_level=None)
+        self.addCleanup(other.close)
+        other.execute("BEGIN IMMEDIATE")
+        self.assertEqual(api.get("/chat", headers={"Authorization": f"Bearer {token}"}).json(),
+                         {"waiting_for_supervisor": False, "messages": []})
+        other.execute("ROLLBACK")
+
+
+class ApiOnDynamoTest(ApiTest):
+    storage = DynamoStorage
+
+
+class CrashTest(unittest.TestCase):
+    """A customer asks for two refunds: the watch is within the policy, the monitor needs a supervisor.
+    The process is killed after every single write on the way. Then a new one starts, and everybody goes on
+    like people do: the customer sends the message again, the supervisor looks at the list again."""
+
+    storage, boss = SqliteStorage, ApiTest.boss
+
+    @staticmethod
+    def script(messages, has_tools):
+        if messages[-1].type == "human":
+            return [("issue_refund", {"order_id": order, "reason": "broken"}) for order in ("NW-10377", "NW-10482")]
+        return "Both refunds are on their way."
+
+    def start(self, data):
+        data.turn_seconds = -1  # for DynamoDB: nobody has to wait until the dead process has lost the chat
+        return TestClient(create_app(ScriptedModel(script=self.script), INDEX, data.open(), supervisor=digest(TOKEN)))
+
+    def chat(self, api, me):
+        api.post("/chat", json={"message": "Refund both"}, headers=me)
+        for _ in range(3):
+            for r in api.get("/approvals", headers=self.boss).json():
+                # The supervisor says yes, but not to a second refund of the same order.
+                api.post(f"/approvals/{r['id']}", headers=self.boss,
+                         json={"approve": "already refunded" not in r["against_policy"]})
+
+    def run_and_restart(self, process):
+        """Returns what is true in the end."""
+        data = self.storage(self)
+        with self.start(data) as api:
+            me = {"Authorization": f"Bearer {api.post('/login', json={'customer': 'C-1001'}).json()['token']}"}
+            with data.used_by(process):
+                try:
+                    self.chat(api, me)
+                except ConnectionError:
+                    pass
+        with self.start(data) as api:
+            if process.dies_after:
+                self.chat(api, me)
+            said_by = [m["from"] for m in api.get("/chat", headers=me).json()["messages"]]
+            return {"refunds": sorted((r["order"], r["approved_by"])
+                                      for r in api.get("/refunds", headers=self.boss).json()),
+                    "every message has its answer": said_by == ["customer", "nova"] * (len(said_by) // 2),
+                    "still open": data.open().unfinished()}
+
+    def test_killed_after_every_write(self):
+        logging.disable(logging.CRITICAL)
+        self.addCleanup(logging.disable, logging.NOTSET)
+        right = {"refunds": [("NW-10377", "assistant"), ("NW-10482", "supervisor")],
+                 "every message has its answer": True, "still open": []}
+        healthy = Process()
+        self.assertEqual(self.run_and_restart(healthy), right)
+        for n in range(1, healthy.writes + 1):
+            with self.subTest(killed_after_write=n):
+                self.assertEqual(self.run_and_restart(Process(dies_after=n)), right)
+
+
+class CrashOnDynamoTest(CrashTest):
+    storage = DynamoStorage
 
 
 class PrepareTest(unittest.TestCase):

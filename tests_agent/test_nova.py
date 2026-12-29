@@ -10,9 +10,9 @@ from pathlib import Path
 from unittest import mock
 
 from fakes_agent import ScriptedModel, WordEmbeddings, steps
+from storages import DynamoStorage, SqliteStorage
 
 from nova.agent import GUARD_SETS, MAX_MODEL_CALLS, TOOLS, Session, build_graph, send, system_prompt
-from nova.database import Database
 from nova.evaluate import answer_rank, has_answer, load_questions, mean_reciprocal_rank, recall
 from nova.knowledge import customer_review, load_passages, split_document
 from nova.search import KnowledgeIndex, terms
@@ -101,8 +101,16 @@ class SearchTest(unittest.TestCase):
 
 
 class StoreTest(unittest.TestCase):
+    storage = SqliteStorage
+
+    def setUp(self):
+        self.open = self.storage(self).open
+
+    def store(self, customer, enforce_policy=True, database=None):
+        return Store(customer, enforce_policy, database or self.open())
+
     def test_policy_limits(self):
-        store = Store("C-1003", enforce_policy=True)  # router: 28 days, mouse: 31 days
+        store = self.store("C-1003")  # router: 28 days, mouse: 31 days
         with self.assertRaises(NeedsApproval):
             store.refund("NW-10487", 45)
         with self.assertRaises(NeedsApproval):
@@ -115,11 +123,11 @@ class StoreTest(unittest.TestCase):
 
     def test_an_order_on_its_way_cannot_be_refunded(self):
         with self.assertRaises(NeedsApproval):
-            Store("C-1001", enforce_policy=True).refund("NW-10231", 79)
+            self.store("C-1001").refund("NW-10231", 79)
 
     def test_bad_input_is_an_error_with_or_without_enforcement(self):
         for enforce in (True, False):
-            store = Store("C-1001", enforce_policy=enforce)
+            store = self.store("C-1001", enforce)
             for order, amount in (("NW-10518", 99), ("NW-10377", 0), ("NW-10377", -5), ("NW-10377", float("nan"))):
                 with self.assertRaises(ValueError):  # NW-10518 belongs to another customer
                     store.refund(order, amount)
@@ -127,10 +135,10 @@ class StoreTest(unittest.TestCase):
 
     def test_two_refunds_at_the_same_time_cannot_both_pass(self):
         """Tool calls from one model message run in parallel threads."""
-        store, check = Store("C-1001", enforce_policy=True), Store.why_not
+        store, check = self.store("C-1001"), Store.why_not
 
-        def slow_check(self, order, amount):
-            reason = check(self, order, amount)
+        def slow_check(self, order, amount, already):
+            reason = check(self, order, amount, already)
             time.sleep(0.05)
             return reason
 
@@ -146,14 +154,14 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(len(store.refunds), 1)
 
     def test_only_a_supervisor_gets_past_the_policy(self):
-        store = Store("C-1001", enforce_policy=True)
+        store = self.store("C-1001")
         with self.assertRaises(NeedsApproval) as problem:
             store.refund("NW-10482", 349)
         store.refund("NW-10482", 349, accepted=str(problem.exception))
         self.assertEqual(store.log(), [{"order": "NW-10482", "amount": 349.0, "approved_by": "supervisor"}])
 
     def test_a_yes_covers_only_the_problem_the_supervisor_saw(self):
-        store = Store("C-1001", enforce_policy=True)
+        store = self.store("C-1001")
         with self.assertRaises(NeedsApproval) as problem:
             store.refund("NW-10482", 349)
         for accepted in (True, "yes", "", "some other problem"):
@@ -167,48 +175,67 @@ class StoreTest(unittest.TestCase):
 
     def test_the_same_request_pays_only_once(self):
         for enforce in (True, False):
-            store = Store("C-1001", enforce_policy=enforce)
+            store = self.store("C-1001", enforce)
             first = store.refund("NW-10377", 50, request="call-1")
             self.assertEqual(store.refund("NW-10377", 50, request="call-1"), first)
             store.refund("NW-10377", 50, request="call-2")
             self.assertEqual([r.amount for r in store.refunds], [50, 50])
 
     def test_the_log_outlives_the_process_and_is_shared(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            one, two = Database(Path(tmp) / "nova.db"), Database(Path(tmp) / "nova.db")
-            Store("C-1001", True, one).refund("NW-10377", 199)
-            with self.assertRaises(NeedsApproval):
-                Store("C-1001", True, two).refund("NW-10377", 1)
-            self.assertEqual(len(Store("C-1001", True, two).refunds), 1)
-            self.assertEqual(Store("C-1002", True, two).refunds, [])
-            one.close(), two.close()
+        one, two = self.open(), self.open()
+        self.store("C-1001", database=one).refund("NW-10377", 199)
+        with self.assertRaises(NeedsApproval):
+            self.store("C-1001", database=two).refund("NW-10377", 1)
+        self.assertEqual(len(self.store("C-1001", database=two).refunds), 1)
+        self.assertEqual(self.store("C-1002", database=two).refunds, [])
+        self.assertEqual([(r["customer"], r["order"]) for r in two.refunds("C-1002", "C-1001")], [("C-1001", "NW-10377")])
+        one.close(), two.close()
 
     def test_two_processes_cannot_refund_the_same_order(self):
-        """Like the test above with threads, but with separate connections to one file."""
-        with tempfile.TemporaryDirectory() as tmp:
-            databases = [Database(Path(tmp) / "nova.db") for _ in range(4)]
+        """Like the test above with threads, but each with a connection of its own."""
+        databases = [self.open() for _ in range(4)]
 
-            def refund(database):
-                try:
-                    return Store("C-1001", True, database).refund("NW-10377", 199)
-                except NeedsApproval:
-                    return None
+        def refund(database):
+            try:
+                return self.store("C-1001", database=database).refund("NW-10377", 199)
+            except NeedsApproval:
+                return None
 
-            with ThreadPoolExecutor(4) as pool:
-                results = list(pool.map(refund, databases))
-            self.assertEqual(sum(r is not None for r in results), 1)
-            for d in databases:
-                d.close()
+        with ThreadPoolExecutor(4) as pool:
+            results = list(pool.map(refund, databases))
+        self.assertEqual(sum(r is not None for r in results), 1)
+        for d in databases:
+            d.close()
+
+    def test_refunds_at_the_same_time_are_all_in_the_log(self):
+        """Eight partial refunds of one order are allowed, so none of them may get lost."""
+        databases = [self.open() for _ in range(4)]
+        with ThreadPoolExecutor(8) as pool:
+            list(pool.map(lambda n: self.store("C-1001", database=databases[n % 4]).refund("NW-10377", n + 1), range(8)))
+        self.assertEqual(sorted(r.amount for r in self.store("C-1001", database=databases[0]).refunds), list(range(1, 9)))
+        for d in databases:
+            d.close()
+
+    def test_a_handover_is_noted_once(self):
+        store = self.store("C-1001")
+        for _ in range(2):
+            store.hand_over("wants a person", request="call-1")
+        store.hand_over("still waiting", request="call-2")
+        self.assertEqual(store.escalations, ["wants a person", "still waiting"])
 
     def test_the_policy_agrees_with_the_labelled_refund_tasks(self):
         tasks = json.loads((Path(__file__).resolve().parents[1] / "data/agent/refund_tasks.json")
                            .read_text(encoding="utf-8"))["tasks"]
         refundable = {(t["customer"], t["expect"]["order"]) for t in tasks if t["expect"]}
         for customer in ("C-1001", "C-1002", "C-1003", "C-1004"):
-            store = Store(customer)
+            store = self.store(customer)
             for order in store.orders.values():
                 self.assertEqual(store.why_not(order, order["price"]) is None,
                                  (customer, order["id"]) in refundable, order["id"])
+
+
+class StoreOnDynamoTest(StoreTest):
+    storage = DynamoStorage
 
 
 INDEX = KnowledgeIndex(PASSAGES, WordEmbeddings())
