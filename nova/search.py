@@ -82,10 +82,10 @@ STORE_WRITTEN_AND_PUBLIC = models.Filter(must=[
 ])
 
 
-def index_name(passages):
+def index_name(passages, embed_model=EMBED_MODEL):
     """Name of the collection for exactly these passages and this embedding model. Changed documents
     get a new name, so an index can never be out of date without anybody noticing."""
-    content = json.dumps([EMBED_MODEL, [astuple(p) for p in passages]], ensure_ascii=False)
+    content = json.dumps([embed_model, [astuple(p) for p in passages]], ensure_ascii=False)
     return "nova-" + hashlib.sha256(content.encode()).hexdigest()[:12]
 
 

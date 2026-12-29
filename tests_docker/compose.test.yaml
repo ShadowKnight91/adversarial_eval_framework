@@ -6,7 +6,7 @@ services:
     build:
       context: .
       target: test
-    command: ["python", "tests_docker/scripted_ollama.py"]
+    command: ["python", "tests_docker/scripted_models.py"]
     volumes: !reset []
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags')"]
